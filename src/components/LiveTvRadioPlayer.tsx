@@ -318,7 +318,7 @@ export const LiveTvRadioPlayer: React.FC<LiveTvRadioPlayerProps> = ({
         mediaEl.volume = volume;
         mediaEl.muted = isMuted;
 
-        if (Hls.isSupported()) {
+        if (Hls.isSupported() && !mediaEl.canPlayType('application/vnd.apple.mpegurl')) {
           const hls = new Hls({
             enableWorker: true,
             lowLatencyMode: false,

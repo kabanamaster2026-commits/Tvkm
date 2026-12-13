@@ -308,7 +308,7 @@ export const VideoPlaybackOverlay: React.FC<VideoPlaybackOverlayProps> = ({
           handleSourceError('Erro ao iniciar reprodução DASH.');
         }
       }
-    } else if (isHls && Hls.isSupported()) {
+    } else if (isHls && Hls.isSupported() && !video.canPlayType('application/vnd.apple.mpegurl')) {
       hls = new Hls({
         enableWorker: true,
         lowLatencyMode: false,

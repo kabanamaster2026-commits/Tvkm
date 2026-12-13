@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, Trash2, CheckCircle2, Puzzle, KeyRound, Play, Download } from 'lucide-react';
+import { Plus, Trash2, CheckCircle2, Puzzle, KeyRound, Play, Tv, Download } from 'lucide-react';
 import type { DebridConfig } from '../data/defaults';
 import type { StremioAddon } from '../types/media';
 import type { ActiveVideoPlayback } from './VideoPlaybackOverlay';
