@@ -1853,23 +1853,27 @@ async function createServer() {
         ...(plavioRes.status === 'fulfilled' ? plavioRes.value.subtitles || [] : []),
       ];
 
-      const langMap: Record<string, string> = {
-        por: 'Português (PT)',
-        pt: 'Português (PT)',
-        pob: 'Português (BR)',
-        pb: 'Português (BR)',
-        eng: 'Inglês',
-        en: 'Inglês',
-        spa: 'Espanhol',
-        es: 'Espanhol',
-        fre: 'Francês',
-        fr: 'Francês',
+      const normalizeSubtitleLanguage = (raw: string) => {
+        const value = raw.trim().toLowerCase().replace(/_/g, '-');
+        if (['por', 'pt', 'pt-pt', 'ptpt', 'portuguese'].includes(value)) return 'por';
+        if (['pob', 'pb', 'pt-br', 'ptbr', 'portuguese-brazilian'].includes(value)) return 'pob';
+        if (['eng', 'en'].includes(value)) return 'eng';
+        if (['spa', 'es'].includes(value)) return 'spa';
+        if (['fre', 'fr'].includes(value)) return 'fre';
+        return value || 'und';
       };
-      const priorityLang = (l: string) => {
-        if (l === 'por' || l === 'pt') return 1000;
-        if (l === 'pob' || l === 'pb') return 850;
-        if (l === 'eng' || l === 'en') return 250;
-        if (l === 'spa' || l === 'es') return 120;
+      const langMap: Record<string, string> = {
+        por: 'Português (PT-PT)',
+        pob: 'Português (PT-BR)',
+        eng: 'Inglês',
+        spa: 'Espanhol',
+        fre: 'Francês',
+      };
+      const priorityLang = (lang: string) => {
+        if (lang === 'por') return 1000;
+        if (lang === 'pob') return 850;
+        if (lang === 'eng') return 250;
+        if (lang === 'spa') return 120;
         return 0;
       };
 
@@ -1884,7 +1888,7 @@ async function createServer() {
       const seenUrls = new Set<string>();
       const subtitles = rawSubs
         .map((s) => {
-          const lang = String(s.lang || 'und').toLowerCase();
+          const lang = normalizeSubtitleLanguage(String(s.lang || 'und'));
           const subUrl = String(s.url || '');
           const fileName = String(
             s.subtitleFileName || s.SubFileName || s.movieReleaseName || s.MovieReleaseName || `Legenda (${lang})`
@@ -1901,7 +1905,7 @@ async function createServer() {
           }
           return {
             id: String(s.id || subUrl),
-            lang: lang === 'pt' ? 'por' : lang === 'pb' ? 'pob' : lang === 'en' ? 'eng' : lang,
+            lang,
             langLabel: langMap[lang] || lang.toUpperCase(),
             url: subUrl,
             vttUrl: `/api/subtitles/vtt?url=${encodeURIComponent(subUrl)}`,
