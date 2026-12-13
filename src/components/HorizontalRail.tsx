@@ -60,7 +60,7 @@ export const HorizontalRail: React.FC<HorizontalRailProps> = ({
   };
 
   return (
-    <section className="space-y-3">
+    <section className="tvkm-rail space-y-3">
       <div className="flex items-end justify-between gap-4 px-4 sm:px-6 xl:px-10">
         <div className="min-w-0">
           <h2 className="font-display text-lg md:text-2xl font-bold text-white tracking-tight truncate">
