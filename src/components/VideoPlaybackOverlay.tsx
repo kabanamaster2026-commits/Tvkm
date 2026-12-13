@@ -430,8 +430,33 @@ export const VideoPlaybackOverlay: React.FC<VideoPlaybackOverlayProps> = ({
   const seekBy = (delta: number) => {
     wakeControls();
     const v = videoRef.current;
-    if (!v) return;
-    v.currentTime = Math.max(0, Math.min(v.duration || 0, v.currentTime + delta));
+    if (!v || !Number.isFinite(v.duration)) return;
+    v.currentTime = Math.max(0, Math.min(v.duration, v.currentTime + delta));
+  };
+
+  // Android TV remote shortcuts work when the video surface itself has focus.
+  // When a button/menu is focused, arrows remain available for spatial navigation.
+  const handlePlayerKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    wakeControls();
+    const target = event.target as HTMLElement;
+    const onVideoSurface = target === containerRef.current || target === videoRef.current;
+    if (!onVideoSurface) return;
+
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      event.stopPropagation();
+      seekBy(event.key === 'ArrowLeft' ? -10 : 10);
+    } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+      event.preventDefault();
+      event.stopPropagation();
+      setVolume((current) => Math.max(0, Math.min(1, current + (event.key === 'ArrowUp' ? 0.05 : -0.05))));
+      setIsMuted(false);
+      if (videoRef.current) videoRef.current.muted = false;
+    } else if (event.key === ' ' || event.key === 'Enter') {
+      event.preventDefault();
+      event.stopPropagation();
+      togglePlay();
+    }
   };
 
   const formatTime = (sec: number) => {
@@ -482,7 +507,7 @@ export const VideoPlaybackOverlay: React.FC<VideoPlaybackOverlayProps> = ({
       aria-label={playback.title}
       onMouseMove={wakeControls}
       onTouchStart={wakeControls}
-      onKeyDown={wakeControls}
+      onKeyDown={handlePlayerKeyDown}
       className="fixed inset-0 z-50 bg-black flex flex-col justify-between select-none"
     >
       {/* Top Bar */}
