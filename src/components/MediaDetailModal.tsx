@@ -161,7 +161,7 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
       }));
   };
 
-  // Fetch Streams (Torrentio #1 -> HDHub #2 -> TV Portuguesa #3 -> Custom) & OpenSubtitles v3 (PT-PT/PT-BR first)
+  // Fetch direct streams first (Plavio priority), with PT-PT / PT-BR subtitles ranked first.
   useEffect(() => {
     if (!targetStreamId) return;
     if (item.type === 'series' && !selectedEpisode && loadingMeta) return;
@@ -244,8 +244,22 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
   }, [detail, selectedSeason]);
 
   const allStreams = useMemo(() => {
-    // Strictly preserve addon priority order (1st Plavio -> 2nd Torrentio [seeds desc] -> 3rd HDHub -> 4th TV Portuguesa -> Custom)
-    return streamGroups.flatMap((g) => g.streams);
+    // Prefer playable direct URLs globally, not an embed/torrent from the first addon.
+    // Within each playback type, preserve Plavio -> Torrentio -> HDHub -> TV Portuguesa -> custom.
+    const addonRank = (id: string) =>
+      id === 'plavio' ? 0 : id === 'torrentio' ? 1 : id === 'hdhub' ? 2 : id === 'tv-portuguesa' ? 3 : 4;
+    const kindRank = (kind: StreamCandidate['kind']) =>
+      kind === 'direct' ? 0 : kind === 'embed' ? 1 : 2;
+    const qualityRank = (quality: string) =>
+      quality === '1080P' ? 3 : quality === '720P' ? 2 : quality === '480P' ? 1 : 0;
+    return streamGroups
+      .flatMap((group) => group.streams)
+      .sort((a, b) =>
+        kindRank(a.kind) - kindRank(b.kind) ||
+        addonRank(a.addonId) - addonRank(b.addonId) ||
+        (b.seeders || 0) - (a.seeders || 0) ||
+        qualityRank(b.quality) - qualityRank(a.quality)
+      );
   }, [streamGroups]);
 
   const ptSubtitleCount = useMemo(
