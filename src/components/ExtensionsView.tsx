@@ -362,15 +362,16 @@ export const ExtensionsView: React.FC<ExtensionsViewProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-zinc-300">
           <div className="p-3.5 rounded-xl bg-black/50 border border-white/[0.07] space-y-1">
-            <p className="font-bold text-white">Gerar APK Android TV (Capacitor)</p>
+            <p className="font-bold text-white">Gerar APK Android TV (GitHub Actions / Capacitor)</p>
             <p className="text-zinc-400 leading-relaxed">
-              No PC com Android Studio: define <code className="text-zinc-200">server.url</code> em{' '}
-              <code className="text-zinc-200">capacitor.config.ts</code>, corre{' '}
+              No GitHub: abre <code className="text-zinc-200">Actions → Gerar APK Android TV &amp; Tablet</code>. No PC com Android Studio: confirma{' '}
+              <code className="text-zinc-200">server.url</code> em{' '}
+              <code className="text-zinc-200">capacitor.config.json</code>, corre{' '}
               <code className="text-zinc-200">npm run build</code>,{' '}
               <code className="text-zinc-200">npx cap add android</code>, aplica{' '}
               <code className="text-zinc-200">AndroidManifest.leanback.xml</code> e gera o APK em{' '}
               <code className="text-zinc-200">Build → Build APK(s)</code> (ou{' '}
-              <code className="text-zinc-200">./gradlew assembleDebug</code>). Ver guia completo em{' '}
+              <code className="text-zinc-200">./gradlew assembleDebug</code>). Ver guia em{' '}
               <code className="text-zinc-200">android-tv-apk/README.md</code>.
             </p>
           </div>

@@ -4,22 +4,27 @@ Este projeto já inclui:
 - Web App Manifest (`/public/manifest.webmanifest`) em modo horizontal (`landscape`) com ícones `192x192`, `512x512`, `maskable` e banner Android TV (`1280x720`).
 - Service Worker (`/public/sw.js`) que mantém a interface rápida e ignora rotas `/api/*` para que os streams nunca falhem.
 - Navegação nativa D-Pad (Setas, OK/Enter, Voltar/Escape/`popstate`) + suporte tátil em Tablet sem alternadores manuais.
-- Configuração base Capacitor (`/capacitor.config.ts`) e manifesto Android TV (`/android-tv-apk/AndroidManifest.leanback.xml`).
+- Configuração base Capacitor (`/capacitor.config.json`), workflow automático GitHub Actions (`/.github/workflows/build-android-apk.yml`) e manifesto Android TV (`/android-tv-apk/AndroidManifest.leanback.xml`).
 
 ---
 
-## Opção 1 — Gerar APK Android TV via Capacitor (Recomendado)
+## Opção 1 — Gerar APK automaticamente no GitHub Actions (Sem PC / ChromeOS)
+
+1. Garante que a pasta `.github/workflows/build-android-apk.yml` está no teu repositório do GitHub.
+2. Abre o separador **Actions** no GitHub -> seleciona **Gerar APK Android TV & Tablet** -> clica em **Run workflow**.
+3. Quando terminar (verde), abre a execução, desce até **Artifacts** e descarrega **`km-play-android-tv-apk`**.
+4. Extrai o `.zip` para obteres o `app-debug.apk` já assinado e pronto a instalar na Android TV e em tablets.
+
+---
+
+## Opção 2 — Gerar APK Android TV localmente via Capacitor / Android Studio
 
 1. Descarrega/clona a pasta deste projeto para o teu computador (com **Node.js 20+**, **JDK 17+** e **Android Studio** instalados).
-2. Abre `/capacitor.config.ts` e descomenta a linha `url` dentro de `server:` para ligar o APK ao teu servidor publicado:
-   ```ts
-   url: 'https://ais-pre-cjk67jmvixr7fztyvqfvb5-35761085720.europe-west3.run.app',
-   ```
-   *(Ou coloca o IP local `http://192.168.1.X:3000` se correres `npm start` no teu PC na mesma rede Wi-Fi da TV).*
+2. Confirma o endereço `url` em `/capacitor.config.json` (já aponta para o servidor KM Play publicado, ou altera para o IP local `http://192.168.1.X:3000` se correres `npm start` no teu PC).
 3. No terminal, dentro da pasta do projeto:
    ```bash
    npm install
-   npm install -D @capacitor/cli @capacitor/core @capacitor/android
+   npm install -D @capacitor/cli@^6.2.0 @capacitor/core@^6.2.0 @capacitor/android@^6.2.0
    npm run build
    npx cap add android
    ```
