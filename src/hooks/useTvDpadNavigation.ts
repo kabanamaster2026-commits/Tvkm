@@ -19,14 +19,23 @@ function getActiveScopeRoot(): HTMLElement {
 }
 
 function getVisibleFocusables(root: HTMLElement): HTMLElement[] {
-  return Array.from(root.querySelectorAll<HTMLElement>('.tv-focusable:not([disabled])')).filter(
-    (el) => {
-      const rect = el.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return false;
-      const style = window.getComputedStyle(el);
-      return style.visibility !== 'hidden' && style.pointerEvents !== 'none';
-    }
-  );
+  const selector = [
+    '.tv-focusable:not([disabled])',
+    'button:not([disabled])',
+    'a[href]',
+    'input:not([disabled]):not([type="hidden"])',
+    'select:not([disabled])',
+    'textarea:not([disabled])',
+    '[role="button"]:not([aria-disabled="true"])',
+    '[tabindex]:not([tabindex="-1"])',
+  ].join(',');
+  return Array.from(new Set(root.querySelectorAll<HTMLElement>(selector))).filter((el) => {
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return false;
+    if (el.closest('[aria-hidden="true"], [inert]')) return false;
+    const style = window.getComputedStyle(el);
+    return style.display !== 'none' && style.visibility !== 'hidden' && style.pointerEvents !== 'none';
+  });
 }
 
 function pickBestSpatialCandidate(
@@ -393,6 +402,12 @@ export function useTvDpadNavigation({
           block: 'nearest',
           inline: 'center',
         });
+      } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        // Keep vertical navigation usable even when the current screen has no
+        // focusable control in the next visual row (common on tablets/TV catalogues).
+        e.preventDefault();
+        const step = Math.max(260, Math.round(window.innerHeight * 0.68));
+        window.scrollBy({ top: e.key === 'ArrowDown' ? step : -step, behavior: 'smooth' });
       }
     };
 
