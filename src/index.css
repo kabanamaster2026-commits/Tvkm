@@ -275,3 +275,65 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible {
 @media (max-width:700px) {
   .cinema-red-bg main { min-height:calc(100dvh - 68px); }
 }
+
+/* Final TV + landscape tablet pass: predictable focus, readable controls and safe-area layout */
+:root { --tvkm-safe-bottom: env(safe-area-inset-bottom, 0px); }
+html, body, #root { width:100%; min-width:320px; }
+body { margin:0; }
+button, a, input, select, textarea, [role="button"] { outline-offset:4px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible,
+textarea:focus-visible, [role="button"]:focus-visible {
+  outline:3px solid #fff;
+  box-shadow:0 0 0 6px rgba(229,9,20,.62);
+}
+.tvkm-topbar { z-index:60; }
+.tvkm-topbar-inner { max-width:1920px; }
+.tvkm-nav-item,.tvkm-icon-button { flex-shrink:0; }
+.tvkm-live-page { width:100%; }
+.tvkm-live-stage video { width:100%;height:100%;object-fit:contain; }
+.tvkm-live-guide button,.tvkm-live-page button { min-height:44px; }
+.tvkm-live-guide [data-tv-row="true"] { scroll-snap-type:x proximity; }
+.tvkm-live-guide [data-tv-row="true"] > * { scroll-snap-align:start; }
+[data-tv-modal="true"] { overscroll-behavior:contain; }
+[data-tv-modal="true"] input[type="range"] { min-height:34px; }
+[data-tv-modal="true"] button { touch-action:manipulation; }
+.tv-focusable:focus-visible { position:relative;z-index:80; }
+@media (min-width:701px) and (max-width:1180px) and (orientation:landscape) {
+  .tvkm-topbar-inner { min-height:74px;padding:8px 18px;gap:12px; }
+  .tvkm-brand-copy { display:flex; }
+  .tvkm-brand-copy strong { font-size:15px; }
+  .tvkm-brand-copy small { font-size:7px; }
+  .tvkm-nav { gap:3px; }
+  .tvkm-nav-item { min-height:46px;padding:0 9px;font-size:11px;gap:6px; }
+  .tvkm-nav-item span,.tvkm-icon-button span { display:inline; }
+  .tvkm-icon-button { width:auto;min-height:44px;padding:0 10px;font-size:11px; }
+  .tvkm-hero { min-height:clamp(360px,54vw,540px)!important; }
+  .tvkm-live-page > .grid { grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr); }
+  .tvkm-live-page > .grid > div { grid-column:auto!important; }
+  .tvkm-live-stage { position:sticky;top:94px; }
+}
+@media (min-width:1181px) {
+  .tvkm-live-page > .grid { grid-template-columns:minmax(0,1.8fr) minmax(380px,1fr); }
+  .tvkm-live-page > .grid > div { grid-column:auto!important; }
+}
+@media (max-width:700px) {
+  .tvkm-topbar-inner { overflow:hidden; }
+  .tvkm-brand { padding-right:3px; }
+  .tvkm-nav { min-width:0; }
+  .tvkm-nav-item { min-width:42px;padding-inline:9px; }
+  .tvkm-nav-item span { display:none; }
+  .tvkm-actions { flex-shrink:0; }
+  .tvkm-icon-button { width:42px;min-width:42px;padding:0; }
+  .tvkm-live-page { padding:16px!important; }
+  [data-tv-modal="true"] > div { max-height:100dvh; }
+}
+@media (orientation:landscape) and (max-height:560px) {
+  .tvkm-topbar-inner { min-height:58px;padding-block:5px; }
+  .tvkm-brand-mark { width:34px;height:34px; }
+  .tvkm-hero { min-height:340px!important; }
+  .tvkm-live-page { padding-top:12px!important; }
+}
+@media (hover:none) {
+  .tvkm-rail-card:hover,.cinema-red-bg main button.group.snap-start:hover { transform:none; }
+  .tv-focusable:active { filter:brightness(1.15); }
+}
