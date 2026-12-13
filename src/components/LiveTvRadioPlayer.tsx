@@ -17,6 +17,7 @@ import {
   Plus,
   ExternalLink,
   Smartphone,
+  Search,
 } from 'lucide-react';
 import { GENERATED_IMAGES } from '../data/defaults';
 import { apiFetch } from '../lib/apiClient';
@@ -67,6 +68,8 @@ export const LiveTvRadioPlayer: React.FC<LiveTvRadioPlayerProps> = ({
   pauseSignalNonce = 0,
 }) => {
   const [onlyFavorites, setOnlyFavorites] = useState(false);
+  const [channelQuery, setChannelQuery] = useState('');
+  const [selectedGroup, setSelectedGroup] = useState('Todos');
   const [selectedChannel, setSelectedChannel] = useState<LiveChannel | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isBuffering, setIsBuffering] = useState(false);
@@ -88,10 +91,20 @@ export const LiveTvRadioPlayer: React.FC<LiveTvRadioPlayerProps> = ({
     [channels, mode]
   );
 
+  const channelGroups = useMemo(
+    () => ['Todos', ...Array.from(new Set(strictChannels.map((c) => c.group).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'pt'))],
+    [strictChannels]
+  );
+
   const list = useMemo(() => {
-    if (!onlyFavorites) return strictChannels;
-    return strictChannels.filter((c) => favoriteIds.includes(c.id));
-  }, [strictChannels, onlyFavorites, favoriteIds]);
+    const query = channelQuery.trim().toLocaleLowerCase('pt-PT');
+    return strictChannels.filter((channel) => {
+      const matchesFavorite = !onlyFavorites || favoriteIds.includes(channel.id);
+      const matchesGroup = selectedGroup === 'Todos' || channel.group === selectedGroup;
+      const matchesQuery = !query || channel.name.toLocaleLowerCase('pt-PT').includes(query) || channel.group.toLocaleLowerCase('pt-PT').includes(query);
+      return matchesFavorite && matchesGroup && matchesQuery;
+    });
+  }, [strictChannels, onlyFavorites, favoriteIds, selectedGroup, channelQuery]);
 
   // Apply explicit initialChannelId once without ever snapping back when switching channels
   useEffect(() => {
@@ -428,10 +441,10 @@ export const LiveTvRadioPlayer: React.FC<LiveTvRadioPlayerProps> = ({
   };
 
   return (
-    <div className="max-w-[1600px] mx-auto px-5 md:px-10 py-6 space-y-6">
+    <div className="max-w-[1760px] mx-auto px-4 sm:px-6 xl:px-10 py-5 md:py-7 space-y-5 md:space-y-7">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl md:text-3xl font-bold text-white tracking-tight flex items-center gap-3">
+          <h1 className="font-display text-2xl md:text-3xl xl:text-4xl font-extrabold text-white tracking-tight flex items-center gap-3">
             {mode === 'tv' ? (
               <Tv className="w-7 h-7 text-[#FF3B30]" />
             ) : (
@@ -484,11 +497,11 @@ export const LiveTvRadioPlayer: React.FC<LiveTvRadioPlayerProps> = ({
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-7 space-y-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 xl:gap-6 items-start">
+        <div className="lg:col-span-8 space-y-4">
           <div
             ref={stageRef}
-            className="relative aspect-video w-full rounded-2xl overflow-hidden bg-black border border-white/[0.1]"
+            className="relative aspect-video w-full rounded-2xl xl:rounded-3xl overflow-hidden bg-black border border-white/[0.12] shadow-2xl shadow-black/50"
           >
             <video
               ref={videoRef}
@@ -702,7 +715,7 @@ export const LiveTvRadioPlayer: React.FC<LiveTvRadioPlayerProps> = ({
         </div>
 
         {/* Verified Channel / Radio Guide */}
-        <div className="lg:col-span-5 rounded-2xl bg-[#141013]/90 backdrop-blur-xl border border-white/[0.1] overflow-hidden">
+        <div className="lg:col-span-4 rounded-2xl xl:rounded-3xl bg-[#10141b]/95 backdrop-blur-xl border border-white/[0.1] overflow-hidden">
           <div className="px-5 py-3.5 border-b border-white/[0.08] flex items-center justify-between">
             <h2 className="font-display text-base font-bold text-white">
               {mode === 'tv' ? 'Canais Ativos' : 'Estações Ativas'}
@@ -712,7 +725,7 @@ export const LiveTvRadioPlayer: React.FC<LiveTvRadioPlayerProps> = ({
             </span>
           </div>
 
-          <div className="max-h-[490px] overflow-y-auto sleek-scroll divide-y divide-white/[0.05]">
+          <div className="p-3 border-b border-white/[0.07] space-y-3"><div className="relative"><Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" /><input value={channelQuery} onChange={(event) => setChannelQuery(event.target.value)} placeholder="Pesquisar canal..." aria-label="Pesquisar canal" className="tv-focusable w-full min-h-[44px] pl-10 pr-3 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white placeholder:text-zinc-500" /></div><div data-tv-row="true" className="flex gap-2 overflow-x-auto no-scrollbar pb-1">{channelGroups.map((group) => <button key={group} type="button" onClick={() => setSelectedGroup(group)} className={"tv-focusable touch-pressable shrink-0 min-h-[36px] px-3 rounded-full text-xs font-semibold border transition-colors " + (selectedGroup === group ? "bg-sky-400 text-slate-950 border-sky-300" : "bg-white/[0.05] border-white/[0.1] text-zinc-300 hover:text-white")}>{group}</button>)}</div></div><div className="max-h-[min(58vh,620px)] overflow-y-auto sleek-scroll divide-y divide-white/[0.05]">
             {loading && !list.length ? (
               <div className="p-8 text-center text-sm text-zinc-400">
                 A verificar quais os canais com sinal ativo...
@@ -729,19 +742,19 @@ export const LiveTvRadioPlayer: React.FC<LiveTvRadioPlayerProps> = ({
                   <div
                     key={ch.id}
                     className={`flex items-center justify-between gap-3 px-4 py-3 transition-colors ${
-                      active ? 'bg-[#FF3B30]/15' : 'hover:bg-white/[0.04]'
+                      active ? 'bg-sky-500/15 border-l-2 border-sky-400' : 'hover:bg-white/[0.05] border-l-2 border-transparent'
                     }`}
                   >
                     <button
                       type="button"
                       onClick={() => setSelectedChannel(ch)}
-                      className="tv-focusable touch-pressable flex-1 min-w-0 min-h-[48px] flex items-center gap-3.5 text-left rounded-xl px-1.5"
+                      className="tv-focusable touch-pressable flex-1 min-w-0 min-h-[58px] flex items-center gap-3.5 text-left rounded-xl px-1.5"
                     >
                       <span className="w-7 text-xs font-mono-nums text-zinc-500 text-right shrink-0">
                         {String(idx + 1).padStart(2, '0')}
                       </span>
 
-                      <div className="w-12 h-9 rounded-lg bg-zinc-900 border border-white/[0.1] p-1 flex items-center justify-center shrink-0 overflow-hidden">
+                      <div className="w-14 h-10 rounded-xl bg-zinc-900 border border-white/[0.1] p-1.5 flex items-center justify-center shrink-0 overflow-hidden">
                         {ch.logoUrl && !brokenLogos[ch.id] ? (
                           <img
                             src={ch.logoUrl}
