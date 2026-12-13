@@ -253,9 +253,21 @@ export function useYumaMusicPlayer(options?: { onAudioFocusClaim?: () => void })
       });
       apiFetch(`/api/music/lyrics?${lrcParams.toString()}`)
         .then((r) => r.json())
-        .then((data: LyricsPayload) => setLyrics(data))
-        .catch(() => setLyrics({ found: false, synced: [], plain: '' }))
-        .finally(() => setLoadingLyrics(false));
+        .then((data: LyricsPayload) => {
+          if (playSessionRef.current === sessionId && !stoppedRef.current) {
+            setLyrics(data);
+          }
+        })
+        .catch(() => {
+          if (playSessionRef.current === sessionId && !stoppedRef.current) {
+            setLyrics({ found: false, synced: [], plain: '' });
+          }
+        })
+        .finally(() => {
+          if (playSessionRef.current === sessionId && !stoppedRef.current) {
+            setLoadingLyrics(false);
+          }
+        });
 
       try {
         const sParams = new URLSearchParams({
