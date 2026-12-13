@@ -153,3 +153,86 @@ input[type="range"].tv-focusable:focus-visible,
     transform: none !important;
   }
 }
+
+
+/* Yuma Music — premium streaming treatment for TV and landscape tablets.
+   Keeps the Yuma player, queue, discovery and library architecture intact. */
+.cinema-red-bg main [class*="max-w-[1760px]"] {
+  position: relative;
+  isolation: isolate;
+  max-width: 1840px;
+  padding: clamp(18px, 2.4vw, 42px);
+  border: 1px solid rgba(255,255,255,.075);
+  border-radius: 30px;
+  background:
+    radial-gradient(ellipse at 82% 0%, rgba(30,215,96,.11), transparent 38%),
+    linear-gradient(145deg, rgba(12,20,16,.96), rgba(5,9,8,.94) 58%, rgba(13,17,15,.96));
+  box-shadow: 0 28px 90px rgba(0,0,0,.32), inset 0 1px rgba(255,255,255,.045);
+}
+.cinema-red-bg main [class*="max-w-[1760px]"] h1 {
+  letter-spacing: -.055em;
+  line-height: 1;
+  background: linear-gradient(100deg,#fff 8%,#d9ffe6 58%,#1ed760 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 8px 26px rgba(30,215,96,.12));
+}
+.cinema-red-bg main [class*="max-w-[1760px]"] h2,
+.cinema-red-bg main [class*="max-w-[1760px]"] h3 {
+  letter-spacing: -.035em;
+}
+.cinema-red-bg main [class*="max-w-[1760px]"] input {
+  background: rgba(3,10,6,.82);
+  border-color: rgba(255,255,255,.13);
+  border-radius: 15px;
+}
+.cinema-red-bg main [class*="max-w-[1760px]"] input:focus {
+  border-color: rgba(30,215,96,.78);
+  box-shadow: 0 0 0 3px rgba(30,215,96,.13);
+}
+.cinema-red-bg main [class*="max-w-[1760px]"] [class*="bg-[#101712]"] {
+  background-color: rgba(13,22,17,.88);
+  border-color: rgba(255,255,255,.085);
+  box-shadow: 0 12px 34px rgba(0,0,0,.16), inset 0 1px rgba(255,255,255,.025);
+  backdrop-filter: blur(18px);
+}
+.cinema-red-bg main [class*="max-w-[1760px]"] img {
+  background-color: #101713;
+}
+.cinema-red-bg main [class*="max-w-[1760px]"] button img {
+  transition: transform 320ms cubic-bezier(.2,.8,.2,1), filter 320ms ease;
+}
+.cinema-red-bg main [class*="max-w-[1760px]"] button:hover img {
+  transform: scale(1.045);
+  filter: saturate(1.12);
+}
+.cinema-red-bg main [class*="max-w-[1760px]"] .tv-focusable:focus-visible,
+.cinema-red-bg.tv-mode-active main [class*="max-w-[1760px]"] .tv-focusable:focus {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 7px rgba(30,215,96,.78), 0 18px 48px rgba(0,0,0,.65);
+  transform: scale(1.035);
+  z-index: 4;
+}
+.cinema-red-bg main [class*="max-w-[1760px]"] [class*="bg-[#1ED760]"] {
+  box-shadow: 0 8px 28px rgba(30,215,96,.17);
+}
+@media (min-width: 1100px) {
+  .cinema-red-bg main [class*="max-w-[1760px]"] {
+    padding: 38px 44px 48px;
+    border-radius: 34px;
+  }
+  .cinema-red-bg main [class*="max-w-[1760px]"] [class*="w-[268px]"] {
+    width: 300px;
+  }
+  .cinema-red-bg main [class*="max-w-[1760px]"] [class*="w-[210px]"] {
+    width: 224px;
+  }
+}
+@media (max-width: 700px) {
+  .cinema-red-bg main [class*="max-w-[1760px]"] {
+    padding: 16px 12px 28px;
+    border-radius: 22px;
+  }
+}
