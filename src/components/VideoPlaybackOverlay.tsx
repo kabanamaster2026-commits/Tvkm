@@ -449,9 +449,12 @@ export const VideoPlaybackOverlay: React.FC<VideoPlaybackOverlayProps> = ({
     } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
       event.preventDefault();
       event.stopPropagation();
-      setVolume((current) => Math.max(0, Math.min(1, current + (event.key === 'ArrowUp' ? 0.05 : -0.05))));
+      const media = videoRef.current;
+      if (media) {
+        media.volume = Math.max(0, Math.min(1, media.volume + (event.key === 'ArrowUp' ? 0.05 : -0.05)));
+        media.muted = false;
+      }
       setIsMuted(false);
-      if (videoRef.current) videoRef.current.muted = false;
     } else if (event.key === ' ' || event.key === 'Enter') {
       event.preventDefault();
       event.stopPropagation();
