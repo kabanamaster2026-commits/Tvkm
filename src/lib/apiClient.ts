@@ -20,26 +20,6 @@ import type {
 const TV_PT_LIVE_BASE = 'https://tvs-de-portugal.fly.dev/tv';
 const M3UPT_URL = 'https://raw.githubusercontent.com/LITUATUI/M3UPT/main/M3U/M3UPT.m3u';
 const PIPED_API_BASES = ['https://api.piped.private.coffee', 'https://pipedapi.kavin.rocks'];
-const SERVER_URL_STORAGE_KEY = 'km_play_server_url_v1';
-
-export function getSavedServerUrl(): string {
-  try {
-    return (localStorage.getItem(SERVER_URL_STORAGE_KEY) || '').trim().replace(/\/+$/, '');
-  } catch {
-    return '';
-  }
-}
-
-export function setSavedServerUrl(url: string): void {
-  try {
-    const clean = url.trim().replace(/\/+$/, '');
-    if (clean) localStorage.setItem(SERVER_URL_STORAGE_KEY, clean);
-    else localStorage.removeItem(SERVER_URL_STORAGE_KEY);
-  } catch {
-    // Ignore storage error
-  }
-}
-
 export function isCapacitorStandalone(): boolean {
   if (typeof window === 'undefined') return false;
   const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
@@ -777,53 +757,13 @@ async function handleStandaloneApi(pathWithQuery: string, init?: RequestInit): P
   return jsonResponse({ error: 'Endpoint indisponível em modo offline.' }, 404);
 }
 
-export function resolvePlaybackUrl(url: string): string {
-  if (!url || !url.startsWith('/api/')) return url;
-  const server = getSavedServerUrl();
-  return server ? `${server}${url}` : url;
-}
-
-async function normalizeServerPlaybackResponse(resp: Response, server: string): Promise<Response> {
-  const contentType = resp.headers.get('content-type') || '';
-  if (!contentType.includes('application/json')) return resp;
-  try {
-    const payload = await resp.clone().json();
-    const visit = (value: unknown, key = ''): unknown => {
-      if (Array.isArray(value)) return value.map((item) => visit(item, key));
-      if (!value || typeof value !== 'object') {
-        if (typeof value === 'string' && value.startsWith('/api/') &&
-          ['url', 'playbackUrl', 'torrentStreamUrl', 'streamUrl', 'subtitleUrl'].includes(key)) {
-          return `${server}${value}`;
-        }
-        return value;
-      }
-      return Object.fromEntries(Object.entries(value as Record<string, unknown>)
-        .map(([childKey, child]) => [childKey, visit(child, childKey)]));
-    };
-    const headers = new Headers(resp.headers);
-    headers.delete('content-length');
-    return new Response(JSON.stringify(visit(payload)), {
-      status: resp.status, statusText: resp.statusText, headers,
-    });
-  } catch {
-    return resp;
-  }
-}
-
 export async function apiFetch(input: string, init?: RequestInit): Promise<Response> {
   if (!input.startsWith('/api/')) return fetch(input, init);
 
-  const customServer = getSavedServerUrl();
-  if (customServer) {
-    try {
-      const resp = await fetch(`${customServer}${input}`, init);
-      if (resp.status !== 404) return normalizeServerPlaybackResponse(resp, customServer);
-    } catch {
-      // Continue with the built-in standalone data providers.
-    }
-  }
-
+  // KM Play is a standalone client: resolve app data through the built-in
+  // providers and call addon/media URLs directly. No private backend required.
   if (isCapacitorStandalone()) return handleStandaloneApi(input, init);
+
   try {
     const resp = await fetch(input, init);
     return resp.status === 404 ? handleStandaloneApi(input, init) : resp;

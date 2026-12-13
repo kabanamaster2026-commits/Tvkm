@@ -643,7 +643,6 @@ export const VideoPlaybackOverlay: React.FC<VideoPlaybackOverlayProps> = ({
           <>
             <video
               ref={videoRef}
-              crossOrigin="anonymous"
               playsInline
               onTimeUpdate={(e) => {
                 setCurrentTime(e.currentTarget.currentTime);
