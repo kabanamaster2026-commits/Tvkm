@@ -13,6 +13,7 @@ import {
 import { GENERATED_IMAGES } from '../data/defaults';
 import type { DebridConfig } from '../data/defaults';
 import { rankSubtitlesForStream } from '../utils/subtitleMatch';
+import { apiFetch } from '../lib/apiClient';
 import type {
   AddonStreamGroup,
   EpisodeItem,
@@ -91,7 +92,7 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
     setDetail(null);
     setSelectedEpisode(null);
 
-    fetch(
+    apiFetch(
       `/api/nuvio/meta?type=${encodeURIComponent(item.type)}&id=${encodeURIComponent(item.imdbId || item.id)}`
     )
       .then((r) => r.json())
@@ -174,7 +175,7 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
     setActionNotice(null);
 
     Promise.all([
-      fetch('/api/nuvio/streams', {
+      apiFetch('/api/nuvio/streams', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -187,7 +188,7 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
           })),
         }),
       }).then((r) => r.json()),
-      fetch(
+      apiFetch(
         `/api/nuvio/subtitles?type=${encodeURIComponent(item.type)}&id=${encodeURIComponent(targetStreamId)}`
       ).then((r) => r.json()),
     ])
@@ -327,7 +328,7 @@ export const MediaDetailModal: React.FC<MediaDetailModalProps> = ({
       if (candidate.magnetUri && debrid.provider !== 'none' && debrid.token) {
         try {
           setResolvingDebridId(candidate.magnetUri);
-          const resp = await fetch('/api/nuvio/debrid-resolve', {
+          const resp = await apiFetch('/api/nuvio/debrid-resolve', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({

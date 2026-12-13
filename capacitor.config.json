@@ -4,8 +4,7 @@
   "webDir": "dist",
   "server": {
     "androidScheme": "https",
-    "cleartext": true,
-    "url": "https://ais-pre-cjk67jmvixr7fztyvqfvb5-35761085720.europe-west3.run.app"
+    "cleartext": true
   },
   "android": {
     "allowMixedContent": true,

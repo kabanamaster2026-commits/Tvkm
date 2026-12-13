@@ -12,6 +12,7 @@ import {
   Clapperboard,
 } from 'lucide-react';
 import { MediaCardImage } from './HorizontalRail';
+import { apiFetch } from '../lib/apiClient';
 import type {
   LiveChannel,
   MediaCatalogItem,
@@ -105,13 +106,13 @@ export const UnifiedSearchModal: React.FC<UnifiedSearchModalProps> = ({
     setLoading(true);
     try {
       const [movRes, serRes, musicRes] = await Promise.allSettled([
-        fetch(
+        apiFetch(
           `/api/nuvio/catalog?addonUrl=${encodeURIComponent('https://v3-cinemeta.strem.io')}&type=movie&id=top&search=${encodeURIComponent(q)}`
         ).then((r) => r.json()),
-        fetch(
+        apiFetch(
           `/api/nuvio/catalog?addonUrl=${encodeURIComponent('https://v3-cinemeta.strem.io')}&type=series&id=top&search=${encodeURIComponent(q)}`
         ).then((r) => r.json()),
-        fetch(`/api/music/search?q=${encodeURIComponent(q)}`).then((r) => r.json()),
+        apiFetch(`/api/music/search?q=${encodeURIComponent(q)}`).then((r) => r.json()),
       ]);
 
       if (searchSeqRef.current !== seq) return;

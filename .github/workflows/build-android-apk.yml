@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       server_url:
-        description: 'URL do servidor KM Play publicado (ex: https://...run.app)'
+        description: '(Opcional) URL do servidor KM Play se quiseres proxy/torrents remotos (deixa vazio para APK autónoma)'
         required: false
-        default: 'https://ais-pre-cjk67jmvixr7fztyvqfvb5-35761085720.europe-west3.run.app'
+        default: ''
 
 jobs:
   build-apk:
@@ -38,7 +38,7 @@ jobs:
       - name: Instalar Capacitor 6
         run: npm install -D @capacitor/cli@^6.2.0 @capacitor/core@^6.2.0 @capacitor/android@^6.2.0 --legacy-peer-deps --no-audit --no-fund
 
-      - name: Garantir configuração Capacitor (JSON) e URL do servidor
+      - name: Garantir configuração Capacitor (JSON)
         env:
           INPUT_SERVER_URL: ${{ github.event.inputs.server_url }}
         run: |
@@ -51,8 +51,7 @@ jobs:
               webDir: 'dist',
               server: {
                 androidScheme: 'https',
-                cleartext: true,
-                url: 'https://ais-pre-cjk67jmvixr7fztyvqfvb5-35761085720.europe-west3.run.app'
+                cleartext: true
               },
               android: {
                 allowMixedContent: true,
@@ -67,6 +66,8 @@ jobs:
             const url = (process.env.INPUT_SERVER_URL || '').trim();
             if (url) {
               cfg.server = { ...(cfg.server || {}), url };
+            } else if (cfg.server) {
+              delete cfg.server.url;
             }
             fs.writeFileSync('capacitor.config.json', JSON.stringify(cfg, null, 2));
           "

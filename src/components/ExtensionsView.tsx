@@ -3,6 +3,7 @@ import { Plus, Trash2, CheckCircle2, Puzzle, KeyRound, Play, Tv, Download } from
 import type { DebridConfig } from '../data/defaults';
 import type { StremioAddon } from '../types/media';
 import type { ActiveVideoPlayback } from './VideoPlaybackOverlay';
+import { apiFetch } from '../lib/apiClient';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -79,7 +80,7 @@ export const ExtensionsView: React.FC<ExtensionsViewProps> = ({
     setValidating(true);
     setAddonFeedback(null);
     try {
-      const resp = await fetch('/api/nuvio/validate-addon', {
+      const resp = await apiFetch('/api/nuvio/validate-addon', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: addonUrl.trim() }),

@@ -46,6 +46,7 @@ import { MediaDetailModal } from './components/MediaDetailModal';
 import { VideoPlaybackOverlay } from './components/VideoPlaybackOverlay';
 import type { ActiveVideoPlayback } from './components/VideoPlaybackOverlay';
 import { UnifiedSearchModal } from './components/UnifiedSearchModal';
+import { apiFetch } from './lib/apiClient';
 import type {
   AppTab,
   EpisodeItem,
@@ -118,7 +119,7 @@ async function fetchCatalog(
 ): Promise<MediaCatalogItem[]> {
   const params = new URLSearchParams({ addonUrl, type, id });
   if (genre) params.set('genre', genre);
-  const resp = await fetch(`/api/nuvio/catalog?${params.toString()}`);
+  const resp = await apiFetch(`/api/nuvio/catalog?${params.toString()}`);
   const data = await resp.json();
   return (data.metas || []) as MediaCatalogItem[];
 }
@@ -231,7 +232,7 @@ export default function App() {
     setLiveError(null);
     if (forceRefresh) setBrokenChannelIds([]);
     try {
-      const resp = await fetch(`/api/tv-radio${forceRefresh ? '?refresh=1' : ''}`);
+      const resp = await apiFetch(`/api/tv-radio${forceRefresh ? '?refresh=1' : ''}`);
       const data = await resp.json();
       if (!resp.ok) throw new Error(data.error || 'Erro ao carregar TV & Rádio.');
       setTvChannels((data.tv || []).filter((c: LiveChannel) => c.mode === 'tv'));
@@ -246,7 +247,7 @@ export default function App() {
   const loadMusicDiscover = useCallback(async () => {
     setLoadingMusic(true);
     try {
-      const resp = await fetch('/api/music/discover');
+      const resp = await apiFetch('/api/music/discover');
       const data = await resp.json();
       setMusicEditorialPlaylists(data.editorialPlaylists || []);
       setMusicPlaylists(data.playlists || []);

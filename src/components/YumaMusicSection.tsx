@@ -17,6 +17,7 @@ import {
   Plus,
 } from 'lucide-react';
 import { GENERATED_IMAGES } from '../data/defaults';
+import { apiFetch } from '../lib/apiClient';
 import type {
   LyricsPayload,
   MusicAlbum,
@@ -144,7 +145,7 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
         title: item.title || '',
         fallbackCover: item.artworkUrl || '',
       });
-      const resp = await fetch(`/api/music/browse/${encodeURIComponent(item.browseId)}?${qs.toString()}`);
+      const resp = await apiFetch(`/api/music/browse/${encodeURIComponent(item.browseId)}?${qs.toString()}`);
       const data = await resp.json();
       if (!resp.ok) {
         throw new Error(data.error || 'Falha ao obter faixas desta seleção.');
@@ -212,7 +213,7 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
     setBrowsing(null);
     setActiveSubTab('explore');
     try {
-      const resp = await fetch(`/api/music/search?q=${encodeURIComponent(q)}`);
+      const resp = await apiFetch(`/api/music/search?q=${encodeURIComponent(q)}`);
       const data = await resp.json();
       if (searchSeqRef.current !== seq) return;
       setSearchResults({

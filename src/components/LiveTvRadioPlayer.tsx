@@ -19,6 +19,7 @@ import {
   Smartphone,
 } from 'lucide-react';
 import { GENERATED_IMAGES } from '../data/defaults';
+import { apiFetch } from '../lib/apiClient';
 import type { LiveChannel } from '../types/media';
 
 interface LiveTvRadioPlayerProps {
@@ -349,7 +350,7 @@ export const LiveTvRadioPlayer: React.FC<LiveTvRadioPlayerProps> = ({
     const tuneChannel = async () => {
       if (mode === 'tv' && ch.id) {
         try {
-          const resp = await fetch(`/api/tv/resolve?id=${encodeURIComponent(ch.id)}`);
+          const resp = await apiFetch(`/api/tv/resolve?id=${encodeURIComponent(ch.id)}`);
           if (!disposed && resp.ok) {
             const fresh = (await resp.json()) as {
               playbackUrl?: string;

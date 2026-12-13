@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { LyricsPayload, MusicTrack } from '../types/media';
+import { apiFetch } from '../lib/apiClient';
 
 interface YtPlayerInstance {
   loadVideoById: (videoId: string) => void;
@@ -250,7 +251,7 @@ export function useYumaMusicPlayer(options?: { onAudioFocusClaim?: () => void })
         album: track.album || '',
         duration: String(track.durationSec || 0),
       });
-      fetch(`/api/music/lyrics?${lrcParams.toString()}`)
+      apiFetch(`/api/music/lyrics?${lrcParams.toString()}`)
         .then((r) => r.json())
         .then((data: LyricsPayload) => setLyrics(data))
         .catch(() => setLyrics({ found: false, synced: [], plain: '' }))
@@ -262,7 +263,7 @@ export function useYumaMusicPlayer(options?: { onAudioFocusClaim?: () => void })
           title: track.title,
           artist: track.artist,
         });
-        const resp = await fetch(`/api/music/stream?${sParams.toString()}`);
+        const resp = await apiFetch(`/api/music/stream?${sParams.toString()}`);
         if (playSessionRef.current !== sessionId || stoppedRef.current) return;
         const data = await resp.json();
         if (playSessionRef.current !== sessionId || stoppedRef.current) return;
