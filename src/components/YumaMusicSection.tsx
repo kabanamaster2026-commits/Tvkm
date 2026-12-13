@@ -125,6 +125,7 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
   const [browseError, setBrowseError] = useState<string | null>(null);
   const [browseTracks, setBrowseTracks] = useState<MusicTrack[]>([]);
   const [browseAlbums, setBrowseAlbums] = useState<MusicAlbum[]>([]);
+  const browseRequestSeqRef = useRef(0);
 
   const openCollection = async (item: {
     kind: 'playlist' | 'artist' | 'album';
@@ -133,6 +134,7 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
     subtitle?: string;
     artworkUrl: string;
   }) => {
+    const requestSeq = ++browseRequestSeqRef.current;
     setActiveSubTab('explore');
     setBrowsing(item);
     setBrowseLoading(true);
@@ -147,6 +149,7 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
       });
       const resp = await apiFetch(`/api/music/browse/${encodeURIComponent(item.browseId)}?${qs.toString()}`);
       const data = await resp.json();
+      if (requestSeq !== browseRequestSeqRef.current) return;
       if (!resp.ok) {
         throw new Error(data.error || 'Falha ao obter faixas desta seleção.');
       }
@@ -165,10 +168,14 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
       setBrowseTracks(normalizedTracks);
       setBrowseAlbums(normalizedAlbums);
     } catch (err) {
-      setBrowseTracks([]);
-      setBrowseError((err as Error)?.message || 'Não foi possível carregar faixas de momento.');
+      if (requestSeq === browseRequestSeqRef.current) {
+        setBrowseTracks([]);
+        setBrowseError((err as Error)?.message || 'Não foi possível carregar faixas de momento.');
+      }
     } finally {
-      setBrowseLoading(false);
+      if (requestSeq === browseRequestSeqRef.current) {
+        setBrowseLoading(false);
+      }
     }
   };
 
@@ -183,6 +190,8 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
     if (!backHandlerRef) return;
     backHandlerRef.current = () => {
       if (browsing) {
+        browseRequestSeqRef.current += 1;
+        setBrowseLoading(false);
         setBrowsing(null);
         return true;
       }
