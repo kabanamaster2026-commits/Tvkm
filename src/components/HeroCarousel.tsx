@@ -56,7 +56,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
-      className="relative min-h-[410px] md:min-h-[510px] flex items-end overflow-hidden border-b border-white/[0.08]"
+      className="tvkm-hero relative min-h-[410px] md:min-h-[510px] flex items-end overflow-hidden border-b border-white/[0.08]"
     >
       <img
         key={active?.id || 'hero-fallback'}
@@ -68,10 +68,10 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
         }}
         className="absolute inset-0 w-full h-full object-cover object-center opacity-75 transition-opacity duration-500"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#080507] via-[#080507]/55 to-black/25" />
-      <div className="absolute inset-0 bg-gradient-to-r from-[#080507]/95 via-[#080507]/60 to-transparent" />
+      <div className="tvkm-hero-shade absolute inset-0 bg-gradient-to-t from-[#080507] via-[#080507]/55 to-black/25" />
+      <div className="tvkm-hero-shade tvkm-hero-shade-side absolute inset-0 bg-gradient-to-r from-[#080507]/95 via-[#080507]/60 to-transparent" />
 
-      <div className="relative z-10 w-full max-w-[1600px] mx-auto px-5 md:px-10 py-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <div className="tvkm-hero-content relative z-10 w-full max-w-[1800px] mx-auto px-5 md:px-10 py-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="max-w-3xl space-y-4">
           <div className="flex flex-wrap items-center gap-3">
             <p className="text-xs font-mono-nums uppercase tracking-[0.2em] text-[#FF3B30] font-semibold">
