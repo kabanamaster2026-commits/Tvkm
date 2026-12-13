@@ -440,6 +440,26 @@ export const LiveTvRadioPlayer: React.FC<LiveTvRadioPlayerProps> = ({
     }
   };
 
+  // Channel surfing shortcuts when the TV remote is focused on the video stage.
+  // The guide keeps normal spatial D-pad navigation when one of its controls is focused.
+  const handleStageKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.target !== stageRef.current) return;
+    if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+      event.preventDefault();
+      event.stopPropagation();
+      stepChannel(event.key === 'ArrowUp' ? -1 : 1);
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      event.stopPropagation();
+      setVolume((current) => Math.max(0, Math.min(1, current + (event.key === 'ArrowRight' ? 0.05 : -0.05))));
+      setIsMuted(false);
+    } else if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      event.stopPropagation();
+      togglePlayPause();
+    }
+  };
+
   return (
     <div className="tvkm-live-page max-w-[1760px] mx-auto px-4 sm:px-6 xl:px-10 py-5 md:py-7 space-y-5 md:space-y-7">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -501,6 +521,10 @@ export const LiveTvRadioPlayer: React.FC<LiveTvRadioPlayerProps> = ({
         <div className="lg:col-span-8 space-y-4">
           <div
             ref={stageRef}
+            tabIndex={0}
+            role="group"
+            aria-label={mode === 'tv' ? 'Leitor de televisão. Setas cima e baixo mudam de canal.' : 'Leitor de rádio. Enter reproduz ou pausa.'}
+            onKeyDown={handleStageKeyDown}
             className="tvkm-live-stage relative aspect-video w-full rounded-2xl xl:rounded-3xl overflow-hidden bg-black border border-white/[0.12] shadow-2xl shadow-black/50"
           >
             <video
