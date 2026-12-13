@@ -262,15 +262,15 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
     browsing?.kind === 'album' && likedAlbums.some((a) => a.browseId === browsing.browseId);
 
   return (
-    <div className="max-w-[1600px] mx-auto px-5 md:px-10 py-6 space-y-8 pb-28">
+    <div className="max-w-[1760px] mx-auto px-4 sm:px-6 xl:px-10 py-5 md:py-7 space-y-7 md:space-y-9 pb-28">
       {/* Apple TV / Spotify & YouTube Music TV Discovery Header */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl md:text-3xl font-bold text-white tracking-tight">
-            Música Internacional
+          <h1 className="font-display text-3xl md:text-4xl font-extrabold text-white tracking-tight">
+            KM Music
           </h1>
           <p className="text-sm text-zinc-400 mt-1">
-            Destaques globais, Top 100, novidades e áudio completo via YouTube Music
+            Descobre música, playlists e artistas. A tua biblioteca acompanha-te em todos os ecrãs.
           </p>
         </div>
 
@@ -313,7 +313,7 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
               onClick={() => player.setNowPlayingOpen(true)}
               className="tv-focusable touch-pressable min-h-[44px] px-4 rounded-xl bg-white/[0.08] border border-white/[0.12] text-sm font-semibold text-white inline-flex items-center gap-2"
             >
-              <Mic2 className="w-4 h-4 text-[#FF3B30]" />
+              <Mic2 className="w-4 h-4 text-[#1ED760]" />
               <span>A Tocar Agora · Letra</span>
             </button>
           )}
@@ -329,12 +329,12 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                   if (!e.target.value.trim()) setSearchResults(null);
                 }}
                 placeholder="Pesquisar artistas, playlists ou álbuns..."
-                className="tv-focusable w-full min-h-[44px] pl-10 pr-4 rounded-xl bg-[#141013] border border-white/[0.12] text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#FF3B30]"
+                className="tv-focusable w-full min-h-[44px] pl-10 pr-4 rounded-xl bg-[#101712] border border-white/[0.12] text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#1ED760]"
               />
             </div>
             <button
               type="submit"
-              className="tv-focusable touch-pressable min-h-[44px] px-5 rounded-xl bg-[#FF3B30] hover:bg-[#E02E24] text-white font-bold text-sm whitespace-nowrap"
+              className="tv-focusable touch-pressable min-h-[44px] px-5 rounded-xl bg-[#1ED760] hover:bg-[#1DB954] text-white font-bold text-sm whitespace-nowrap"
             >
               {searching ? '...' : 'Pesquisar'}
             </button>
@@ -364,8 +364,8 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                 onClick={() => setSelectedSection(sec.id)}
                 className={`tv-focusable touch-pressable shrink-0 min-h-[44px] px-4 rounded-xl text-sm font-semibold transition-colors border ${
                   active
-                    ? 'bg-[#FF3B30] text-white border-[#FF3B30] shadow-lg'
-                    : 'bg-[#141013]/90 text-zinc-300 hover:text-white border-white/[0.1]'
+                    ? 'bg-[#1ED760] text-white border-[#1ED760] shadow-lg'
+                    : 'bg-[#101712]/90 text-zinc-300 hover:text-white border-white/[0.1]'
                 }`}
               >
                 {sec.label}
@@ -388,7 +388,7 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
             <span>Voltar às Playlists e Álbuns</span>
           </button>
 
-          <div className="flex flex-col sm:flex-row items-start sm:items-end gap-6 p-6 rounded-2xl bg-[#141013]/90 backdrop-blur-xl border border-white/[0.1]">
+          <div className="flex flex-col sm:flex-row items-start sm:items-end gap-6 p-6 rounded-2xl bg-[#101712]/90 backdrop-blur-xl border border-white/[0.1]">
             <div className="w-36 h-36 md:w-44 md:h-44 rounded-2xl overflow-hidden bg-zinc-900 border border-white/15 shrink-0 shadow-2xl">
               <img
                 src={browsing.artworkUrl || GENERATED_IMAGES.yumaAudio}
@@ -402,7 +402,7 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
             </div>
 
             <div className="space-y-3 min-w-0 flex-1">
-              <p className="text-xs font-mono-nums uppercase tracking-widest text-[#FF3B30] font-semibold">
+              <p className="text-xs font-mono-nums uppercase tracking-widest text-[#1ED760] font-semibold">
                 {browsing.kind === 'playlist'
                   ? 'Playlist Internacional'
                   : browsing.kind === 'artist'
@@ -442,12 +442,12 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                     }
                     className={`tv-focusable touch-pressable min-h-[48px] px-5 rounded-full border text-sm font-semibold inline-flex items-center gap-2 ${
                       isBrowsingPlaylistLiked
-                        ? 'bg-[#FF3B30]/20 border-[#FF3B30] text-white'
+                        ? 'bg-[#1ED760]/20 border-[#1ED760] text-white'
                         : 'bg-white/[0.08] border-white/15 text-zinc-200 hover:text-white'
                     }`}
                   >
                     <Heart
-                      className={`w-4 h-4 ${isBrowsingPlaylistLiked ? 'text-[#FF3B30]' : ''}`}
+                      className={`w-4 h-4 ${isBrowsingPlaylistLiked ? 'text-[#1ED760]' : ''}`}
                       fill={isBrowsingPlaylistLiked ? 'currentColor' : 'none'}
                     />
                     <span>
@@ -470,12 +470,12 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                     }
                     className={`tv-focusable touch-pressable min-h-[48px] px-5 rounded-full border text-sm font-semibold inline-flex items-center gap-2 ${
                       isBrowsingAlbumLiked
-                        ? 'bg-[#FF3B30]/20 border-[#FF3B30] text-white'
+                        ? 'bg-[#1ED760]/20 border-[#1ED760] text-white'
                         : 'bg-white/[0.08] border-white/15 text-zinc-200 hover:text-white'
                     }`}
                   >
                     <Heart
-                      className={`w-4 h-4 ${isBrowsingAlbumLiked ? 'text-[#FF3B30]' : ''}`}
+                      className={`w-4 h-4 ${isBrowsingAlbumLiked ? 'text-[#1ED760]' : ''}`}
                       fill={isBrowsingAlbumLiked ? 'currentColor' : 'none'}
                     />
                     <span>{isBrowsingAlbumLiked ? 'Álbum Favorito' : 'Guardar Álbum'}</span>
@@ -490,7 +490,7 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
               A carregar faixas do YouTube Music...
             </div>
           ) : browseTracks.length === 0 && browseAlbums.length === 0 ? (
-            <div className="p-8 rounded-2xl bg-[#141013]/90 border border-white/[0.1] text-center space-y-4">
+            <div className="p-8 rounded-2xl bg-[#101712]/90 border border-white/[0.1] text-center space-y-4">
               <p className="text-sm md:text-base font-semibold text-white">
                 {browseError || 'Não foram encontradas faixas disponíveis nesta lista neste momento.'}
               </p>
@@ -516,7 +516,7 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
               {browsing.kind === 'artist' && browseAlbums.length > 0 && (
                 <section className="space-y-3">
                   <h3 className="font-display text-lg font-bold text-white flex items-center gap-2">
-                    <Disc3 className="w-5 h-5 text-[#FF3B30]" />
+                    <Disc3 className="w-5 h-5 text-[#1ED760]" />
                     <span>Álbuns ({browseAlbums.length})</span>
                   </h3>
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-4">
@@ -525,7 +525,7 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                       return (
                         <div
                           key={alb.id}
-                          className="p-3 rounded-2xl bg-[#141013]/90 border border-white/[0.09] space-y-2.5 flex flex-col justify-between"
+                          className="p-3 rounded-2xl bg-[#101712]/90 border border-white/[0.08] space-y-2.5 flex flex-col justify-between"
                         >
                           <button
                             type="button"
@@ -564,12 +564,12 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                               onClick={() => onToggleLikeAlbum(alb)}
                               className={`tv-focusable touch-pressable min-h-[44px] px-3.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold border ${
                                 albLiked
-                                  ? 'bg-[#FF3B30]/20 border-[#FF3B30]/70 text-white'
+                                  ? 'bg-[#1ED760]/20 border-[#1ED760]/70 text-white'
                                   : 'bg-white/[0.06] border-white/[0.08] text-zinc-300 hover:text-white'
                               }`}
                             >
                               <Heart
-                                className={`w-4 h-4 ${albLiked ? 'text-[#FF3B30]' : ''}`}
+                                className={`w-4 h-4 ${albLiked ? 'text-[#1ED760]' : ''}`}
                                 fill={albLiked ? 'currentColor' : 'none'}
                               />
                               <span>{albLiked ? 'Guardado' : 'Guardar'}</span>
@@ -586,11 +586,11 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                 <section className="space-y-3">
                   {browsing.kind === 'artist' && (
                     <h3 className="font-display text-lg font-bold text-white flex items-center gap-2">
-                      <Music2 className="w-5 h-5 text-[#FF3B30]" />
+                      <Music2 className="w-5 h-5 text-[#1ED760]" />
                       <span>Músicas ({browseTracks.length})</span>
                     </h3>
                   )}
-                  <div className="rounded-2xl bg-[#141013]/90 border border-white/[0.09] divide-y divide-white/[0.05] overflow-hidden">
+                  <div className="rounded-2xl bg-[#101712]/90 border border-white/[0.09] divide-y divide-white/[0.05] overflow-hidden">
                     {browseTracks.map((track, idx) => {
                       const active = player.currentTrack?.id === track.id;
                       const liked = likedTracks.some((t) => t.id === track.id);
@@ -598,7 +598,7 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                         <div
                           key={track.id}
                           className={`flex items-center justify-between gap-3 px-4 py-3 transition-colors ${
-                            active ? 'bg-[#FF3B30]/15' : 'hover:bg-white/[0.04]'
+                            active ? 'bg-[#1ED760]/15' : 'hover:bg-white/[0.04]'
                           }`}
                         >
                           <button
@@ -627,7 +627,7 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                             <div className="min-w-0 flex-1">
                               <p
                                 className={`text-sm md:text-base font-semibold truncate ${
-                                  active ? 'text-[#FF3B30]' : 'text-white'
+                                  active ? 'text-[#1ED760]' : 'text-white'
                                 }`}
                               >
                                 {track.title}
@@ -650,12 +650,12 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                             onClick={() => onToggleLikeTrack(track)}
                             className={`tv-focusable touch-pressable min-h-[44px] px-3.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold border shrink-0 ${
                               liked
-                                ? 'bg-[#FF3B30]/20 border-[#FF3B30]/70 text-white'
+                                ? 'bg-[#1ED760]/20 border-[#1ED760]/70 text-white'
                                 : 'bg-white/[0.06] border-white/[0.08] text-zinc-300 hover:text-white'
                             }`}
                           >
                             <Heart
-                              className={`w-4 h-4 ${liked ? 'text-[#FF3B30]' : ''}`}
+                              className={`w-4 h-4 ${liked ? 'text-[#1ED760]' : ''}`}
                               fill={liked ? 'currentColor' : 'none'}
                             />
                             <span className="hidden sm:inline">{liked ? 'Guardada' : 'Guardar'}</span>
@@ -676,7 +676,7 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                       return (
                         <div
                           key={alb.id}
-                          className="p-3 rounded-2xl bg-[#141013]/90 border border-white/[0.09] space-y-2.5 flex flex-col justify-between"
+                          className="p-3 rounded-2xl bg-[#101712]/90 border border-white/[0.09] space-y-2.5 flex flex-col justify-between"
                         >
                           <button
                             type="button"
@@ -715,12 +715,12 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                               onClick={() => onToggleLikeAlbum(alb)}
                               className={`tv-focusable touch-pressable min-h-[44px] px-3.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold border ${
                                 albLiked
-                                  ? 'bg-[#FF3B30]/20 border-[#FF3B30]/70 text-white'
+                                  ? 'bg-[#1ED760]/20 border-[#1ED760]/70 text-white'
                                   : 'bg-white/[0.06] border-white/[0.08] text-zinc-300 hover:text-white'
                               }`}
                             >
                               <Heart
-                                className={`w-4 h-4 ${albLiked ? 'text-[#FF3B30]' : ''}`}
+                                className={`w-4 h-4 ${albLiked ? 'text-[#1ED760]' : ''}`}
                                 fill={albLiked ? 'currentColor' : 'none'}
                               />
                               <span>{albLiked ? 'Guardado' : 'Guardar'}</span>
@@ -739,7 +739,7 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
         /* Favorites Tab: Playlists + Albums + Tracks */
         <div className="space-y-9">
           {totalFavoritesCount === 0 && (
-            <div className="p-10 rounded-2xl bg-[#141013]/90 border border-white/[0.09] text-center text-sm text-zinc-400">
+            <div className="p-10 rounded-2xl bg-[#101712]/90 border border-white/[0.09] text-center text-sm text-zinc-400">
               Ainda não tens músicas, playlists ou álbuns favoritos. Usa o botão Guardar em qualquer item!
             </div>
           )}
@@ -748,14 +748,14 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
           {likedPlaylists.length > 0 && (
             <section className="space-y-3.5">
               <h2 className="font-display text-xl font-bold text-white flex items-center gap-2">
-                <ListMusic className="w-5 h-5 text-[#FF3B30]" />
+                <ListMusic className="w-5 h-5 text-[#1ED760]" />
                 <span>Playlists Favoritas ({likedPlaylists.length})</span>
               </h2>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
                 {likedPlaylists.map((pl) => (
                   <div
                     key={pl.browseId}
-                    className="p-3.5 rounded-2xl bg-[#141013]/90 border border-white/[0.09] space-y-3 flex flex-col justify-between"
+                    className="p-3.5 rounded-2xl bg-[#101712]/90 border border-white/[0.09] space-y-3 flex flex-col justify-between"
                   >
                     <button
                       type="button"
@@ -791,9 +791,9 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                         type="button"
                         aria-label={`Remover playlist ${pl.title}`}
                         onClick={() => onToggleLikePlaylist(pl)}
-                        className="tv-focusable touch-pressable min-h-[44px] px-3.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold bg-[#FF3B30]/20 border border-[#FF3B30]/70 text-white"
+                        className="tv-focusable touch-pressable min-h-[44px] px-3.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold bg-[#1ED760]/20 border border-[#1ED760]/70 text-white"
                       >
-                        <Heart className="w-4 h-4 text-[#FF3B30]" fill="currentColor" />
+                        <Heart className="w-4 h-4 text-[#1ED760]" fill="currentColor" />
                         <span>Remover</span>
                       </button>
                     </div>
@@ -807,14 +807,14 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
           {likedAlbums.length > 0 && (
             <section className="space-y-3.5">
               <h2 className="font-display text-xl font-bold text-white flex items-center gap-2">
-                <Disc3 className="w-5 h-5 text-[#FF3B30]" />
+                <Disc3 className="w-5 h-5 text-[#1ED760]" />
                 <span>Álbuns Favoritos ({likedAlbums.length})</span>
               </h2>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
                 {likedAlbums.map((alb) => (
                   <div
                     key={alb.browseId}
-                    className="p-3.5 rounded-2xl bg-[#141013]/90 border border-white/[0.09] space-y-3 flex flex-col justify-between"
+                    className="p-3.5 rounded-2xl bg-[#101712]/90 border border-white/[0.09] space-y-3 flex flex-col justify-between"
                   >
                     <button
                       type="button"
@@ -850,9 +850,9 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                         type="button"
                         aria-label={`Remover álbum ${alb.title}`}
                         onClick={() => onToggleLikeAlbum(alb)}
-                        className="tv-focusable touch-pressable min-h-[44px] px-3.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold bg-[#FF3B30]/20 border border-[#FF3B30]/70 text-white"
+                        className="tv-focusable touch-pressable min-h-[44px] px-3.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold bg-[#1ED760]/20 border border-[#1ED760]/70 text-white"
                       >
-                        <Heart className="w-4 h-4 text-[#FF3B30]" fill="currentColor" />
+                        <Heart className="w-4 h-4 text-[#1ED760]" fill="currentColor" />
                         <span>Remover</span>
                       </button>
                     </div>
@@ -879,7 +879,7 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                 </button>
               </div>
 
-              <div className="rounded-2xl bg-[#141013]/90 border border-white/[0.09] divide-y divide-white/[0.05] overflow-hidden">
+              <div className="rounded-2xl bg-[#101712]/90 border border-white/[0.09] divide-y divide-white/[0.05] overflow-hidden">
                 {likedTracks.map((track, idx) => (
                   <div
                     key={track.id}
@@ -910,9 +910,9 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                     <button
                       type="button"
                       onClick={() => onToggleLikeTrack(track)}
-                      className="tv-focusable touch-pressable min-h-[44px] px-3.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold bg-[#FF3B30]/20 border border-[#FF3B30]/70 text-white shrink-0"
+                      className="tv-focusable touch-pressable min-h-[44px] px-3.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold bg-[#1ED760]/20 border border-[#1ED760]/70 text-white shrink-0"
                     >
-                      <Heart className="w-4 h-4 text-[#FF3B30]" fill="currentColor" />
+                      <Heart className="w-4 h-4 text-[#1ED760]" fill="currentColor" />
                       <span className="hidden sm:inline">Remover</span>
                     </button>
                   </div>
@@ -963,7 +963,7 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                     <div className="flex items-end justify-between gap-4">
                       <div>
                         <h2 className="font-display text-2xl md:text-3xl font-extrabold text-white tracking-tight flex items-center gap-2.5">
-                          <ListMusic className="w-6 h-6 text-[#FF3B30]" />
+                          <ListMusic className="w-6 h-6 text-[#1ED760]" />
                           <span>Destaques · Spotify &amp; YouTube Music</span>
                         </h2>
                         <p className="text-xs md:text-sm text-zinc-400 mt-1">
@@ -978,7 +978,7 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                         return (
                           <div
                             key={`ed-${pl.id}`}
-                            className="shrink-0 w-[268px] sm:w-[308px] lg:w-[340px] p-4 rounded-2xl bg-[#141013]/95 border border-white/[0.12] flex flex-col justify-between gap-3"
+                            className="shrink-0 w-[268px] sm:w-[308px] lg:w-[340px] p-4 rounded-2xl bg-[#101712]/95 border border-white/[0.12] flex flex-col justify-between gap-3"
                           >
                             <button
                               type="button"
@@ -1005,7 +1005,7 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                                 />
                               </div>
                               <div className="space-y-1">
-                                <p className="text-xs font-mono-nums uppercase tracking-wider text-[#FF3B30] font-semibold">
+                                <p className="text-xs font-mono-nums uppercase tracking-wider text-[#1ED760] font-semibold">
                                   {(pl.tag || 'Destaque') + ' · Playlist'}
                                 </p>
                                 <h3 className="text-base md:text-lg font-bold text-white truncate">
@@ -1039,12 +1039,12 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                                 onClick={() => onToggleLikePlaylist(pl)}
                                 className={`tv-focusable touch-pressable min-h-[44px] px-3.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold border ${
                                   plLiked
-                                    ? 'bg-[#FF3B30]/20 border-[#FF3B30]/70 text-white'
+                                    ? 'bg-[#1ED760]/20 border-[#1ED760]/70 text-white'
                                     : 'bg-white/[0.06] border-white/[0.08] text-zinc-300 hover:text-white'
                                 }`}
                               >
                                 <Heart
-                                  className={`w-4 h-4 ${plLiked ? 'text-[#FF3B30]' : ''}`}
+                                  className={`w-4 h-4 ${plLiked ? 'text-[#1ED760]' : ''}`}
                                   fill={plLiked ? 'currentColor' : 'none'}
                                 />
                                 <span>{plLiked ? 'Guardada' : 'Guardar'}</span>
@@ -1064,7 +1064,7 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                   <section key="trending" className="space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-center gap-2.5">
-                        <Music2 className="w-6 h-6 text-[#FF3B30]" />
+                        <Music2 className="w-6 h-6 text-[#1ED760]" />
                         <h2 className="font-display text-2xl md:text-3xl font-bold text-white tracking-tight">
                           Músicas do Momento
                         </h2>
@@ -1088,8 +1088,8 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                             key={`tr-${track.id}`}
                             className={`shrink-0 w-[210px] md:w-[236px] p-3.5 rounded-2xl border flex flex-col justify-between gap-3 transition-colors ${
                               active
-                                ? 'bg-[#FF3B30]/15 border-[#FF3B30]/60'
-                                : 'bg-[#141013]/90 border-white/[0.1]'
+                                ? 'bg-[#1ED760]/15 border-[#1ED760]/60'
+                                : 'bg-[#101712]/90 border-white/[0.1]'
                             }`}
                           >
                             <button
@@ -1111,7 +1111,7 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                               <div className="space-y-0.5">
                                 <h3
                                   className={`text-sm md:text-base font-bold truncate ${
-                                    active ? 'text-[#FF3B30]' : 'text-white'
+                                    active ? 'text-[#1ED760]' : 'text-white'
                                   }`}
                                 >
                                   {track.title}
@@ -1130,12 +1130,12 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                                 onClick={() => onToggleLikeTrack(track)}
                                 className={`tv-focusable touch-pressable min-h-[44px] px-3.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold border ${
                                   liked
-                                    ? 'bg-[#FF3B30]/20 border-[#FF3B30]/70 text-white'
+                                    ? 'bg-[#1ED760]/20 border-[#1ED760]/70 text-white'
                                     : 'bg-white/[0.06] border-white/[0.08] text-zinc-300 hover:text-white'
                                 }`}
                               >
                                 <Heart
-                                  className={`w-4 h-4 ${liked ? 'text-[#FF3B30]' : ''}`}
+                                  className={`w-4 h-4 ${liked ? 'text-[#1ED760]' : ''}`}
                                   fill={liked ? 'currentColor' : 'none'}
                                 />
                                 <span>{liked ? 'Guardada' : 'Guardar'}</span>
@@ -1156,7 +1156,7 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
                         <h2 className="font-display text-2xl md:text-3xl font-bold text-white tracking-tight flex items-center gap-2.5">
-                          <Music2 className="w-6 h-6 text-[#FF3B30]" />
+                          <Music2 className="w-6 h-6 text-[#1ED760]" />
                           <span>Top Global · Chart Mundial</span>
                         </h2>
                         <p className="text-xs md:text-sm text-zinc-400 mt-0.5">
@@ -1182,8 +1182,8 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                             key={`tg-${track.id}`}
                             className={`flex items-center justify-between gap-2.5 p-3 rounded-2xl border transition-colors ${
                               active
-                                ? 'bg-[#FF3B30]/15 border-[#FF3B30]/60'
-                                : 'bg-[#141013]/90 border-white/[0.1] hover:border-white/25'
+                                ? 'bg-[#1ED760]/15 border-[#1ED760]/60'
+                                : 'bg-[#101712]/90 border-white/[0.1] hover:border-white/25'
                             }`}
                           >
                             <button
@@ -1193,7 +1193,7 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                             >
                               <span
                                 className={`w-7 text-sm font-mono-nums font-bold text-right shrink-0 ${
-                                  idx < 3 ? 'text-[#FF3B30]' : 'text-zinc-500'
+                                  idx < 3 ? 'text-[#1ED760]' : 'text-zinc-500'
                                 }`}
                               >
                                 {String(idx + 1).padStart(2, '0')}
@@ -1210,7 +1210,7 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                               <div className="min-w-0 flex-1">
                                 <p
                                   className={`text-sm md:text-base font-semibold truncate ${
-                                    active ? 'text-[#FF3B30]' : 'text-white'
+                                    active ? 'text-[#1ED760]' : 'text-white'
                                   }`}
                                 >
                                   {track.title}
@@ -1228,12 +1228,12 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                               onClick={() => onToggleLikeTrack(track)}
                               className={`tv-focusable touch-pressable min-h-[44px] px-3 rounded-xl flex items-center gap-1.5 text-xs font-semibold border shrink-0 ${
                                 liked
-                                  ? 'bg-[#FF3B30]/20 border-[#FF3B30]/70 text-white'
+                                  ? 'bg-[#1ED760]/20 border-[#1ED760]/70 text-white'
                                   : 'bg-white/[0.06] border-white/[0.08] text-zinc-300 hover:text-white'
                               }`}
                             >
                               <Heart
-                                className={`w-4 h-4 ${liked ? 'text-[#FF3B30]' : ''}`}
+                                className={`w-4 h-4 ${liked ? 'text-[#1ED760]' : ''}`}
                                 fill={liked ? 'currentColor' : 'none'}
                               />
                               <span className="hidden xl:inline">{liked ? 'Guardada' : 'Guardar'}</span>
@@ -1252,7 +1252,7 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                   <section key="new-releases" className="space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-center gap-2.5">
-                        <Disc3 className="w-6 h-6 text-[#FF3B30]" />
+                        <Disc3 className="w-6 h-6 text-[#1ED760]" />
                         <h2 className="font-display text-2xl md:text-3xl font-bold text-white tracking-tight">
                           Novos Lançamentos · New Releases
                         </h2>
@@ -1276,8 +1276,8 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                             key={`nr-${track.id}`}
                             className={`shrink-0 w-[210px] md:w-[236px] p-3.5 rounded-2xl border flex flex-col justify-between gap-3 transition-colors ${
                               active
-                                ? 'bg-[#FF3B30]/15 border-[#FF3B30]/60'
-                                : 'bg-[#141013]/90 border-white/[0.1]'
+                                ? 'bg-[#1ED760]/15 border-[#1ED760]/60'
+                                : 'bg-[#101712]/90 border-white/[0.1]'
                             }`}
                           >
                             <button
@@ -1297,12 +1297,12 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                                 />
                               </div>
                               <div className="space-y-0.5">
-                                <p className="text-xs font-mono-nums uppercase tracking-wider text-[#FF3B30] font-semibold">
+                                <p className="text-xs font-mono-nums uppercase tracking-wider text-[#1ED760] font-semibold">
                                   Novo Lançamento
                                 </p>
                                 <h3
                                   className={`text-sm md:text-base font-bold truncate ${
-                                    active ? 'text-[#FF3B30]' : 'text-white'
+                                    active ? 'text-[#1ED760]' : 'text-white'
                                   }`}
                                 >
                                   {track.title}
@@ -1321,12 +1321,12 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                                 onClick={() => onToggleLikeTrack(track)}
                                 className={`tv-focusable touch-pressable min-h-[44px] px-3.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold border ${
                                   liked
-                                    ? 'bg-[#FF3B30]/20 border-[#FF3B30]/70 text-white'
+                                    ? 'bg-[#1ED760]/20 border-[#1ED760]/70 text-white'
                                     : 'bg-white/[0.06] border-white/[0.08] text-zinc-300 hover:text-white'
                                 }`}
                               >
                                 <Heart
-                                  className={`w-4 h-4 ${liked ? 'text-[#FF3B30]' : ''}`}
+                                  className={`w-4 h-4 ${liked ? 'text-[#1ED760]' : ''}`}
                                   fill={liked ? 'currentColor' : 'none'}
                                 />
                                 <span>{liked ? 'Guardada' : 'Guardar'}</span>
@@ -1344,7 +1344,7 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                 (searchResults || selectedSection === 'all' || isMoodGenreFilter) && (
                   <section key="playlists" className="space-y-4">
                     <div className="flex items-center gap-2.5">
-                      <ListMusic className="w-6 h-6 text-[#FF3B30]" />
+                      <ListMusic className="w-6 h-6 text-[#1ED760]" />
                       <h2 className="font-display text-2xl md:text-3xl font-bold text-white tracking-tight">
                         {searchResults
                           ? 'Playlists Encontradas'
@@ -1369,7 +1369,7 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                             key={pl.id}
                             className={`${
                               searchResults || isMoodGenreFilter ? '' : 'shrink-0 w-[216px] md:w-[244px]'
-                            } p-4 rounded-2xl bg-[#141013]/90 border border-white/[0.1] flex flex-col justify-between gap-3`}
+                            } p-4 rounded-2xl bg-[#101712]/90 border border-white/[0.1] flex flex-col justify-between gap-3`}
                           >
                             <button
                               type="button"
@@ -1397,7 +1397,7 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                               </div>
                               <div className="space-y-0.5">
                                 {pl.tag && (
-                                  <p className="text-[11px] font-mono-nums uppercase tracking-wider text-[#FF3B30] font-semibold">
+                                  <p className="text-[11px] font-mono-nums uppercase tracking-wider text-[#1ED760] font-semibold">
                                     {pl.tag}
                                   </p>
                                 )}
@@ -1416,12 +1416,12 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                                 onClick={() => onToggleLikePlaylist(pl)}
                                 className={`tv-focusable touch-pressable min-h-[44px] px-3.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold border ${
                                   plLiked
-                                    ? 'bg-[#FF3B30]/20 border-[#FF3B30]/70 text-white'
+                                    ? 'bg-[#1ED760]/20 border-[#1ED760]/70 text-white'
                                     : 'bg-white/[0.06] border-white/[0.08] text-zinc-300 hover:text-white'
                                 }`}
                               >
                                 <Heart
-                                  className={`w-4 h-4 ${plLiked ? 'text-[#FF3B30]' : ''}`}
+                                  className={`w-4 h-4 ${plLiked ? 'text-[#1ED760]' : ''}`}
                                   fill={plLiked ? 'currentColor' : 'none'}
                                 />
                                 <span>{plLiked ? 'Guardada' : 'Guardar'}</span>
@@ -1438,7 +1438,7 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                 visibleArtists.length > 0 && (searchResults || selectedSection === 'all') && (
                   <section key="artists" className="space-y-4">
                     <div className="flex items-center gap-2.5">
-                      <UserRound className="w-6 h-6 text-[#FF3B30]" />
+                      <UserRound className="w-6 h-6 text-[#1ED760]" />
                       <h2 className="font-display text-2xl md:text-3xl font-bold text-white tracking-tight">
                         {searchResults ? 'Artistas' : 'Artistas Internacionais'}
                       </h2>
@@ -1458,7 +1458,7 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                               artworkUrl: art.artworkUrl,
                             })
                           }
-                          className="tv-focusable touch-pressable group shrink-0 w-[178px] md:w-[202px] p-4 rounded-2xl bg-[#141013]/90 hover:bg-[#1C161B] border border-white/[0.1] text-center space-y-3"
+                          className="tv-focusable touch-pressable group shrink-0 w-[178px] md:w-[202px] p-4 rounded-2xl bg-[#101712]/90 hover:bg-[#1C161B] border border-white/[0.1] text-center space-y-3"
                         >
                           <div className="w-32 h-32 md:w-36 md:h-36 mx-auto rounded-full overflow-hidden bg-zinc-900 border border-white/10">
                             <img
@@ -1485,7 +1485,7 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                 visibleAlbums.length > 0 && (searchResults || selectedSection === 'all') && (
                   <section key="albums" className="space-y-4">
                     <div className="flex items-center gap-2.5">
-                      <Disc3 className="w-6 h-6 text-[#FF3B30]" />
+                      <Disc3 className="w-6 h-6 text-[#1ED760]" />
                       <h2 className="font-display text-2xl md:text-3xl font-bold text-white tracking-tight">
                         {searchResults ? 'Álbuns do Artista / Encontrados' : 'Álbuns em Destaque'}
                       </h2>
@@ -1497,7 +1497,7 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                         return (
                           <div
                             key={alb.id}
-                            className="shrink-0 w-[204px] md:w-[230px] p-3.5 rounded-2xl bg-[#141013]/90 border border-white/[0.1] flex flex-col justify-between gap-3"
+                            className="shrink-0 w-[204px] md:w-[230px] p-3.5 rounded-2xl bg-[#101712]/90 border border-white/[0.1] flex flex-col justify-between gap-3"
                           >
                             <button
                               type="button"
@@ -1537,12 +1537,12 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                                 onClick={() => onToggleLikeAlbum(alb)}
                                 className={`tv-focusable touch-pressable min-h-[44px] px-3.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold border ${
                                   albLiked
-                                    ? 'bg-[#FF3B30]/20 border-[#FF3B30]/70 text-white'
+                                    ? 'bg-[#1ED760]/20 border-[#1ED760]/70 text-white'
                                     : 'bg-white/[0.06] border-white/[0.08] text-zinc-300 hover:text-white'
                                 }`}
                               >
                                 <Heart
-                                  className={`w-4 h-4 ${albLiked ? 'text-[#FF3B30]' : ''}`}
+                                  className={`w-4 h-4 ${albLiked ? 'text-[#1ED760]' : ''}`}
                                   fill={albLiked ? 'currentColor' : 'none'}
                                 />
                                 <span>{albLiked ? 'Guardado' : 'Guardar'}</span>
@@ -1560,7 +1560,7 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                 visibleTracks.length > 0 && (
                   <section key="tracks" className="space-y-4">
                     <div className="flex items-center gap-2.5">
-                      <Music2 className="w-6 h-6 text-[#FF3B30]" />
+                      <Music2 className="w-6 h-6 text-[#1ED760]" />
                       <h2 className="font-display text-2xl md:text-3xl font-bold text-white tracking-tight">
                         {searchResults ? 'Músicas' : 'Êxitos Globais (Áudio Completo)'}
                       </h2>
@@ -1575,8 +1575,8 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                             key={track.id}
                             className={`flex items-center justify-between gap-3 p-3 rounded-2xl border transition-colors ${
                               active
-                                ? 'bg-[#FF3B30]/15 border-[#FF3B30]/50'
-                                : 'bg-[#141013]/90 border-white/[0.09] hover:border-white/25'
+                                ? 'bg-[#1ED760]/15 border-[#1ED760]/50'
+                                : 'bg-[#101712]/90 border-white/[0.09] hover:border-white/25'
                             }`}
                           >
                             <button
@@ -1596,7 +1596,7 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                               <div className="min-w-0 flex-1">
                                 <p
                                   className={`text-sm md:text-base font-semibold truncate ${
-                                    active ? 'text-[#FF3B30]' : 'text-white'
+                                    active ? 'text-[#1ED760]' : 'text-white'
                                   }`}
                                 >
                                   {track.title}
@@ -1614,12 +1614,12 @@ export const YumaMusicSection: React.FC<YumaMusicSectionProps> = ({
                               onClick={() => onToggleLikeTrack(track)}
                               className={`tv-focusable touch-pressable min-h-[44px] px-3.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold border shrink-0 ${
                                 liked
-                                  ? 'bg-[#FF3B30]/20 border-[#FF3B30]/70 text-white'
+                                  ? 'bg-[#1ED760]/20 border-[#1ED760]/70 text-white'
                                   : 'bg-white/[0.06] border-white/[0.08] text-zinc-300 hover:text-white'
                               }`}
                             >
                               <Heart
-                                className={`w-4 h-4 ${liked ? 'text-[#FF3B30]' : ''}`}
+                                className={`w-4 h-4 ${liked ? 'text-[#1ED760]' : ''}`}
                                 fill={liked ? 'currentColor' : 'none'}
                               />
                               <span className="hidden sm:inline">{liked ? 'Guardada' : 'Guardar'}</span>
@@ -1753,7 +1753,7 @@ export const SpotifyNowPlayingDock: React.FC<{
               max={player.duration || currentTrack.durationSec || 200}
               value={player.currentTime}
               onChange={(e) => player.seekTo(Number(e.target.value))}
-              className="tv-focusable flex-1 accent-[#FF3B30] cursor-pointer h-2.5 rounded-full"
+              className="tv-focusable flex-1 accent-[#1ED760] cursor-pointer h-2.5 rounded-full"
             />
             <span className="text-[11px] font-mono-nums text-zinc-400 w-9">
               {formatDuration(player.duration || currentTrack.durationSec)}
@@ -1780,11 +1780,11 @@ export const SpotifyNowPlayingDock: React.FC<{
             onClick={() => onToggleLike(currentTrack)}
             className={`tv-focusable touch-pressable min-h-[44px] px-3 rounded-xl flex items-center gap-1.5 text-xs font-semibold border ${
               isLiked
-                ? 'bg-[#FF3B30]/20 border-[#FF3B30]/70 text-white'
+                ? 'bg-[#1ED760]/20 border-[#1ED760]/70 text-white'
                 : 'bg-white/[0.06] border-white/[0.08] text-zinc-300 hover:text-white'
             }`}
           >
-            <Heart className={`w-4 h-4 ${isLiked ? 'text-[#FF3B30]' : ''}`} fill={isLiked ? 'currentColor' : 'none'} />
+            <Heart className={`w-4 h-4 ${isLiked ? 'text-[#1ED760]' : ''}`} fill={isLiked ? 'currentColor' : 'none'} />
             <span className="hidden lg:inline">{isLiked ? 'Guardada' : 'Guardar'}</span>
           </button>
 
@@ -1793,7 +1793,7 @@ export const SpotifyNowPlayingDock: React.FC<{
             onClick={() => player.setNowPlayingOpen(true)}
             className="tv-focusable touch-pressable min-h-[44px] px-3.5 rounded-xl bg-white/[0.08] border border-white/15 text-xs font-semibold text-white flex items-center gap-2"
           >
-            <Mic2 className="w-4 h-4 text-[#FF3B30]" />
+            <Mic2 className="w-4 h-4 text-[#1ED760]" />
             <span className="hidden md:inline">Expandir · Letra</span>
           </button>
         </div>
@@ -1861,7 +1861,7 @@ export const SpotifyNowPlayingDock: React.FC<{
                       max={player.duration || currentTrack.durationSec || 200}
                       value={player.currentTime}
                       onChange={(e) => player.seekTo(Number(e.target.value))}
-                      className="tv-focusable flex-1 accent-[#FF3B30] cursor-pointer h-3 rounded-full"
+                      className="tv-focusable flex-1 accent-[#1ED760] cursor-pointer h-3 rounded-full"
                     />
                     <span className="text-xs font-mono-nums text-zinc-400 w-10">
                       {formatDuration(player.duration || currentTrack.durationSec)}
@@ -1903,11 +1903,11 @@ export const SpotifyNowPlayingDock: React.FC<{
                       onClick={() => onToggleLike(currentTrack)}
                       className={`tv-focusable touch-pressable min-h-[48px] px-4 rounded-xl border text-sm font-semibold flex items-center gap-2 ${
                         isLiked
-                          ? 'bg-[#FF3B30]/20 border-[#FF3B30] text-white'
+                          ? 'bg-[#1ED760]/20 border-[#1ED760] text-white'
                           : 'bg-white/[0.08] border-white/15 text-zinc-200 hover:text-white'
                       }`}
                     >
-                      <Heart className={`w-4 h-4 ${isLiked ? 'text-[#FF3B30]' : ''}`} fill={isLiked ? 'currentColor' : 'none'} />
+                      <Heart className={`w-4 h-4 ${isLiked ? 'text-[#1ED760]' : ''}`} fill={isLiked ? 'currentColor' : 'none'} />
                       <span>{isLiked ? 'Guardada' : 'Guardar'}</span>
                     </button>
 
@@ -1936,9 +1936,9 @@ export const SpotifyNowPlayingDock: React.FC<{
                 </div>
               </div>
 
-              <div className="lg:col-span-7 p-6 rounded-2xl bg-[#141013]/90 border border-white/[0.1] h-[440px] md:h-[520px] flex flex-col">
+              <div className="lg:col-span-7 p-6 rounded-2xl bg-[#101712]/90 border border-white/[0.1] h-[440px] md:h-[520px] flex flex-col">
                 <div className="flex items-center gap-2 pb-4 border-b border-white/[0.08]">
-                  <Mic2 className="w-5 h-5 text-[#FF3B30]" />
+                  <Mic2 className="w-5 h-5 text-[#1ED760]" />
                   <h3 className="font-display text-lg font-bold text-white">
                     Letra Sincronizada
                   </h3>
@@ -1957,7 +1957,7 @@ export const SpotifyNowPlayingDock: React.FC<{
                           onClick={() => player.seekTo(line.timeSec)}
                           className={`tv-focusable block w-full text-left rounded-lg px-2 py-0.5 transition-colors text-base md:text-xl leading-snug ${
                             active
-                              ? 'text-[#FF3B30] font-bold'
+                              ? 'text-[#1ED760] font-bold'
                               : i < activeLyricIndex
                                 ? 'text-zinc-500'
                                 : 'text-zinc-300 hover:text-white'
