@@ -61,7 +61,7 @@ export const HorizontalRail: React.FC<HorizontalRailProps> = ({
 
   return (
     <section className="space-y-3">
-      <div className="flex items-end justify-between gap-4 px-5 md:px-10">
+      <div className="flex items-end justify-between gap-4 px-4 sm:px-6 xl:px-10">
         <div className="min-w-0">
           <h2 className="font-display text-lg md:text-2xl font-bold text-white tracking-tight truncate">
             {title}
@@ -94,17 +94,17 @@ export const HorizontalRail: React.FC<HorizontalRailProps> = ({
       <div
         ref={scrollRef}
         data-tv-row="true"
-        className="flex items-stretch gap-4 overflow-x-auto no-scrollbar px-5 md:px-10 py-2.5 snap-x snap-mandatory"
+        className="flex items-stretch gap-4 xl:gap-5 overflow-x-auto no-scrollbar px-4 sm:px-6 xl:px-10 py-3 snap-x snap-mandatory snap-x snap-mandatory"
       >
         {items.map((item) => (
           <button
             key={`${item.type}-${item.id}-${item.sourceAddon || 'c'}`}
             type="button"
             onClick={() => onSelect(item)}
-            className={`tv-focusable touch-pressable group snap-start shrink-0 text-left rounded-2xl bg-[#141418]/90 border border-white/[0.09] hover:border-white/30 overflow-hidden transition-transform duration-200 shadow-lg shadow-black/40 ${
+            className={`tv-focusable touch-pressable group snap-start shrink-0 text-left rounded-2xl bg-[#111318]/95 border border-white/[0.1] hover:border-white/30 overflow-hidden transition-transform duration-200 shadow-lg shadow-black/40 ${
               variant === 'backdrop'
-                ? 'w-[272px] md:w-[318px]'
-                : 'w-[162px] md:w-[192px]'
+                ? 'w-[280px] md:w-[320px] xl:w-[350px]'
+                : 'w-[168px] md:w-[200px] xl:w-[216px]'
             }`}
           >
             <div
@@ -125,7 +125,7 @@ export const HorizontalRail: React.FC<HorizontalRailProps> = ({
               <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#141418] via-[#141418]/60 to-transparent pointer-events-none" />
             </div>
 
-            <div className="p-3.5 space-y-1">
+            <div className="p-3.5 md:p-4 space-y-1">
               <h3 className="text-sm font-semibold text-white truncate">{item.name}</h3>
               <p className="text-xs text-zinc-400 truncate font-mono-nums">
                 {[
