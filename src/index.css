@@ -1,0 +1,155 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --bg-canvas: #000000;
+    --bg-surface: #141013;
+    --bg-elevated: #1E1418;
+    --border-subtle: rgba(255, 255, 255, 0.1);
+    --accent-cinema: #FF3B30;
+    --accent-cinema-glow: rgba(255, 59, 48, 0.55);
+  }
+
+  html, body {
+    background-color: #000000;
+    color: #F5F5F7;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    overflow-x: hidden;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Outfit', sans-serif;
+  }
+
+  .font-mono-nums {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Smooth animated Black <-> Deep Red Cinema Gradient */
+@keyframes cinemaRedGradientDrift {
+  0% {
+    background-position: 0% 20%, 100% 80%, 50% 0%;
+  }
+  50% {
+    background-position: 85% 45%, 15% 25%, 50% 35%;
+  }
+  100% {
+    background-position: 15% 75%, 90% 10%, 50% 10%;
+  }
+}
+
+.cinema-red-bg {
+  background-color: #050203;
+  background-image:
+    radial-gradient(ellipse 85% 60% at 15% 10%, rgba(168, 16, 28, 0.42), transparent 62%),
+    radial-gradient(ellipse 75% 55% at 88% 85%, rgba(120, 8, 18, 0.36), transparent 65%),
+    linear-gradient(135deg, #000000 0%, #160408 48%, #26060c 72%, #000000 100%);
+  background-size: 160% 160%, 160% 160%, 200% 200%;
+  animation: cinemaRedGradientDrift 18s ease-in-out infinite alternate;
+}
+
+/* Custom sleek scrollbar for horizontal rails & tablet touch */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.sleek-scroll::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+.sleek-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sleek-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 9999px;
+}
+.sleek-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.34);
+}
+
+/* Apple TV (tvOS) High-Control Parallax Focus Ring (White + Crimson Red Halo) */
+.tv-focusable {
+  scroll-margin-top: 96px;
+  scroll-margin-bottom: 112px;
+  touch-action: manipulation;
+  transition:
+    transform 175ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 175ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+.tv-focusable:focus-visible,
+.tv-mode-active .tv-focusable:focus {
+  outline: none;
+  box-shadow:
+    0 0 0 3px #FFFFFF,
+    0 0 0 6px rgba(255, 59, 48, 0.78),
+    0 20px 44px -10px rgba(0, 0, 0, 0.94);
+  transform: scale(1.045);
+  z-index: 30;
+}
+
+input[type="range"].tv-focusable:focus-visible,
+.tv-mode-active input[type="range"].tv-focusable:focus {
+  border-radius: 9999px;
+  transform: scaleY(1.25);
+}
+
+/* Touch mode tactile press feedback */
+.touch-pressable {
+  touch-action: manipulation;
+}
+.touch-pressable:active {
+  transform: scale(0.97);
+}
+
+/* Crisp white TV subtitles without dark box (sharp dark outline for bright scenes) */
+.subtitle-outline-text {
+  -webkit-text-stroke: 2.2px rgba(0, 0, 0, 0.96);
+  paint-order: stroke fill;
+  text-shadow:
+    0 2px 3px rgba(0, 0, 0, 0.98),
+    0 -2px 3px rgba(0, 0, 0, 0.98),
+    -2px 0 3px rgba(0, 0, 0, 0.98),
+    2px 0 3px rgba(0, 0, 0, 0.98),
+    0 4px 14px rgba(0, 0, 0, 0.95);
+}
+
+/* Smooth slide-up transition for fullscreen music player */
+@keyframes slideUpFullscreen {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-up-fullscreen {
+  animation: slideUpFullscreen 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cinema-red-bg,
+  .animate-slide-up-fullscreen {
+    animation: none !important;
+  }
+  .tv-focusable,
+  .touch-pressable {
+    transition: none !important;
+    transform: none !important;
+  }
+}

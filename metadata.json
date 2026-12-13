@@ -1,0 +1,8 @@
+{
+  "name": "KM Play",
+  "description": "Plataforma moderna estilo Netflix para Android TV e Tablet na horizontal com Filmes, Séries, TV Portuguesa, Rádios e Música Hi-Fi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

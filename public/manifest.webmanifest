@@ -1,0 +1,44 @@
+{
+  "id": "/",
+  "name": "KM Play — Cinema, TV, Rádio & Música",
+  "short_name": "KM Play",
+  "description": "Plataforma moderna estilo Netflix/Apple TV para Android TV e Tablet na horizontal com Filmes, Séries, TV Portuguesa, Rádios e Música Hi-Fi.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#050203",
+  "theme_color": "#FF3B30",
+  "lang": "pt-PT",
+  "categories": ["entertainment", "music", "video"],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/tv-banner-1280x720.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "KM Play para Android TV e Tablet"
+    }
+  ]
+}
