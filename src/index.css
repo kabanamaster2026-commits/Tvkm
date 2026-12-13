@@ -230,3 +230,48 @@ button { -webkit-tap-highlight-color:transparent; }
   .tvkm-live-page > .grid { grid-template-columns:minmax(0,1.8fr) minmax(360px,1fr); }
   .tvkm-live-page > .grid > .lg\:col-span-8,.tvkm-live-page > .grid > .lg\:col-span-4 { grid-column:auto; }
 }
+
+
+/* Tablet touch scrolling and accessible focus targets */
+html, body, #root {
+  height:auto!important;
+  min-height:100%;
+  overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch;
+}
+body { touch-action:pan-y; }
+#root,.cinema-red-bg,main {
+  overflow-y:visible;
+  touch-action:pan-y;
+}
+.cinema-red-bg main {
+  min-height:calc(100dvh - 82px);
+  padding-bottom:calc(96px + env(safe-area-inset-bottom));
+}
+.tvkm-nav,.tvkm-rail > div:last-child,[data-tv-row="true"] {
+  overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;
+}
+.tvkm-nav-item,.tvkm-icon-button,.tv-focusable {
+  min-height:44px;
+  -webkit-user-select:none;
+  user-select:none;
+}
+.tv-focusable:focus,.tv-focusable:focus-visible,
+button:focus-visible,a:focus-visible,[role="button"]:focus-visible {
+  outline:3px solid #fff!important;
+  outline-offset:3px;
+  scroll-margin-top:110px;
+}
+@media (min-width:701px) and (max-width:1100px) {
+  .tvkm-topbar-inner { gap:10px;padding-inline:14px; }
+  .tvkm-brand-copy { display:flex; }
+  .tvkm-brand-copy strong { font-size:16px; }
+  .tvkm-nav-item { padding-inline:9px;gap:6px;font-size:11px; }
+  .tvkm-nav-item span { display:inline; }
+  .tvkm-icon-button { width:auto;padding-inline:10px; }
+  .tvkm-icon-button span { display:inline; }
+}
+@media (max-width:700px) {
+  .cinema-red-bg main { min-height:calc(100dvh - 68px); }
+}
