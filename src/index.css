@@ -213,3 +213,20 @@ button { -webkit-tap-highlight-color:transparent; }
   .tvkm-hero-content h1 { font-size:clamp(38px,10vw,58px)!important; }
   .tvkm-hero-shade-side { background:linear-gradient(90deg,rgba(8,9,13,.82),rgba(8,9,13,.2))!important; }
 }
+
+/* NOS-inspired live television layout: player-led with a proper channel guide */
+.tvkm-live-page { max-width:1880px!important;padding:clamp(20px,3vw,54px)!important; }
+.tvkm-live-page > div:first-child h1 { font-size:clamp(30px,3vw,48px);letter-spacing:-.05em; }
+.tvkm-live-page > div:first-child p { color:#9da3b2;font-size:14px; }
+.tvkm-live-stage { border-radius:18px!important;border:1px solid rgba(255,255,255,.13)!important;box-shadow:0 24px 70px rgba(0,0,0,.4)!important; }
+.tvkm-live-controls { border-radius:16px!important;background:linear-gradient(145deg,#171a22,#101219)!important;border-color:rgba(255,255,255,.09)!important; }
+.tvkm-live-guide { border-radius:18px!important;background:#11141b!important;border-color:rgba(255,255,255,.1)!important; }
+.tvkm-live-guide > div:first-child { padding:18px 20px!important;background:rgba(255,255,255,.025); }
+.tvkm-live-guide > div:first-child h2 { font-size:18px;font-weight:800; }
+.tvkm-live-guide input { background:#080a0f!important;border-radius:11px!important; }
+.tvkm-live-guide button:hover { color:#fff; }
+.tvkm-live-guide .bg-red-500\/15 { background:rgba(229,9,20,.14)!important; }
+@media(min-width:1200px) {
+  .tvkm-live-page > .grid { grid-template-columns:minmax(0,1.8fr) minmax(360px,1fr); }
+  .tvkm-live-page > .grid > .lg\:col-span-8,.tvkm-live-page > .grid > .lg\:col-span-4 { grid-column:auto; }
+}
