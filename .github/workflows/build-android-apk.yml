@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - master
+      - redesign/tv-tablet-landscape
   workflow_dispatch:
     inputs:
       server_url:
@@ -71,6 +72,9 @@ jobs:
             }
             fs.writeFileSync('capacitor.config.json', JSON.stringify(cfg, null, 2));
           "
+
+      - name: Verificar TypeScript
+        run: npm run lint
 
       - name: Compilar aplicação Web
         run: npm run build
