@@ -441,7 +441,7 @@ export const LiveTvRadioPlayer: React.FC<LiveTvRadioPlayerProps> = ({
   };
 
   return (
-    <div className="max-w-[1760px] mx-auto px-4 sm:px-6 xl:px-10 py-5 md:py-7 space-y-5 md:space-y-7">
+    <div className="tvkm-live-page max-w-[1760px] mx-auto px-4 sm:px-6 xl:px-10 py-5 md:py-7 space-y-5 md:space-y-7">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl md:text-3xl xl:text-4xl font-extrabold text-white tracking-tight flex items-center gap-3">
@@ -501,7 +501,7 @@ export const LiveTvRadioPlayer: React.FC<LiveTvRadioPlayerProps> = ({
         <div className="lg:col-span-8 space-y-4">
           <div
             ref={stageRef}
-            className="relative aspect-video w-full rounded-2xl xl:rounded-3xl overflow-hidden bg-black border border-white/[0.12] shadow-2xl shadow-black/50"
+            className="tvkm-live-stage relative aspect-video w-full rounded-2xl xl:rounded-3xl overflow-hidden bg-black border border-white/[0.12] shadow-2xl shadow-black/50"
           >
             <video
               ref={videoRef}
@@ -601,7 +601,7 @@ export const LiveTvRadioPlayer: React.FC<LiveTvRadioPlayerProps> = ({
           </div>
 
           {/* Apple TV Style Control Deck */}
-          <div className="p-4 rounded-2xl bg-[#141013]/90 backdrop-blur-xl border border-white/[0.1] space-y-3">
+          <div className="tvkm-live-controls p-4 rounded-2xl bg-[#141013]/90 backdrop-blur-xl border border-white/[0.1] space-y-3">
             {selectedChannel && (
               <div className="flex items-center justify-between gap-3 px-1">
                 <p className="text-sm font-bold text-white truncate">{selectedChannel.name}</p>
@@ -715,7 +715,7 @@ export const LiveTvRadioPlayer: React.FC<LiveTvRadioPlayerProps> = ({
         </div>
 
         {/* Verified Channel / Radio Guide */}
-        <div className="lg:col-span-4 rounded-2xl xl:rounded-3xl bg-[#10141b]/95 backdrop-blur-xl border border-white/[0.1] overflow-hidden">
+        <div className="tvkm-live-guide lg:col-span-4 rounded-2xl xl:rounded-3xl bg-[#10141b]/95 backdrop-blur-xl border border-white/[0.1] overflow-hidden">
           <div className="px-5 py-3.5 border-b border-white/[0.08] flex items-center justify-between">
             <h2 className="font-display text-base font-bold text-white">
               {mode === 'tv' ? 'Canais Ativos' : 'Estações Ativas'}
@@ -725,7 +725,7 @@ export const LiveTvRadioPlayer: React.FC<LiveTvRadioPlayerProps> = ({
             </span>
           </div>
 
-          <div className="p-3 border-b border-white/[0.07] space-y-3"><div className="relative"><Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" /><input value={channelQuery} onChange={(event) => setChannelQuery(event.target.value)} placeholder="Pesquisar canal..." aria-label="Pesquisar canal" className="tv-focusable w-full min-h-[44px] pl-10 pr-3 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white placeholder:text-zinc-500" /></div><div data-tv-row="true" className="flex gap-2 overflow-x-auto no-scrollbar pb-1">{channelGroups.map((group) => <button key={group} type="button" onClick={() => setSelectedGroup(group)} className={"tv-focusable touch-pressable shrink-0 min-h-[36px] px-3 rounded-full text-xs font-semibold border transition-colors " + (selectedGroup === group ? "bg-sky-400 text-slate-950 border-sky-300" : "bg-white/[0.05] border-white/[0.1] text-zinc-300 hover:text-white")}>{group}</button>)}</div></div><div className="max-h-[min(58vh,620px)] overflow-y-auto sleek-scroll divide-y divide-white/[0.05]">
+          <div className="p-3 border-b border-white/[0.07] space-y-3"><div className="relative"><Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" /><input value={channelQuery} onChange={(event) => setChannelQuery(event.target.value)} placeholder="Pesquisar canal..." aria-label="Pesquisar canal" className="tv-focusable w-full min-h-[44px] pl-10 pr-3 rounded-xl bg-black/40 border border-white/[0.1] text-sm text-white placeholder:text-zinc-500" /></div><div data-tv-row="true" className="flex gap-2 overflow-x-auto no-scrollbar pb-1">{channelGroups.map((group) => <button key={group} type="button" onClick={() => setSelectedGroup(group)} className={"tv-focusable touch-pressable shrink-0 min-h-[36px] px-3 rounded-full text-xs font-semibold border transition-colors " + (selectedGroup === group ? "bg-[#e50914] text-white border-[#ff3640]" : "bg-white/[0.05] border-white/[0.1] text-zinc-300 hover:text-white")}>{group}</button>)}</div></div><div className="max-h-[min(58vh,620px)] overflow-y-auto sleek-scroll divide-y divide-white/[0.05]">
             {loading && !list.length ? (
               <div className="p-8 text-center text-sm text-zinc-400">
                 A verificar quais os canais com sinal ativo...
@@ -742,7 +742,7 @@ export const LiveTvRadioPlayer: React.FC<LiveTvRadioPlayerProps> = ({
                   <div
                     key={ch.id}
                     className={`flex items-center justify-between gap-3 px-4 py-3 transition-colors ${
-                      active ? 'bg-sky-500/15 border-l-2 border-sky-400' : 'hover:bg-white/[0.05] border-l-2 border-transparent'
+                      active ? 'bg-red-500/15 border-l-2 border-red-500' : 'hover:bg-white/[0.05] border-l-2 border-transparent'
                     }`}
                   >
                     <button
