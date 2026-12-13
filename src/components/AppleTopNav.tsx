@@ -48,26 +48,24 @@ export const AppleTopNav: React.FC<AppleTopNavProps> = ({
       data-tv-group="topnav"
       className="sticky top-0 z-40 bg-black/75 backdrop-blur-2xl border-b border-white/[0.08]"
     >
-      <div className="max-w-[1600px] mx-auto px-4 md:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
-        {/* Minimal Apple TV style Wordmark */}
+      <div className="max-w-[1600px] mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-2.5 md:py-3 flex flex-nowrap items-center justify-between gap-2 md:gap-3">
         <button
           type="button"
           onClick={() => onChangeTab('home')}
-          className="tv-focusable touch-pressable min-h-[44px] px-2.5 rounded-xl flex items-center gap-2.5 text-left"
+          className="tv-focusable touch-pressable shrink-0 min-h-[44px] px-1.5 sm:px-2.5 rounded-xl flex items-center gap-2.5 text-left"
         >
           <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#FF3B30] to-[#99111E] text-white flex items-center justify-center font-display font-extrabold text-sm tracking-tight shadow-md">
             KM
           </span>
-          <span className="font-display font-bold text-lg tracking-tight text-white">
+          <span className="hidden sm:inline font-display font-bold text-lg tracking-tight text-white">
             KM Play
           </span>
         </button>
 
-        {/* Centered Frosted Glass Tab Pill (tvOS style) */}
         <nav
           data-tv-row="true"
           aria-label="Navegação principal"
-          className="order-3 lg:order-2 w-full lg:w-auto flex items-center gap-1 p-1 rounded-2xl bg-white/[0.07] border border-white/[0.1] backdrop-blur-2xl overflow-x-auto no-scrollbar"
+          className="order-2 min-w-0 flex-1 lg:flex-none w-auto flex items-center justify-center gap-0.5 sm:gap-1 p-1 rounded-2xl bg-white/[0.07] border border-white/[0.1] backdrop-blur-2xl overflow-x-auto no-scrollbar"
         >
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -78,29 +76,31 @@ export const AppleTopNav: React.FC<AppleTopNavProps> = ({
                 type="button"
                 data-tv-active={isActive ? 'true' : undefined}
                 onClick={() => onChangeTab(item.id)}
-                className={`tv-focusable touch-pressable min-h-[42px] px-3.5 md:px-4 rounded-xl text-xs md:text-sm font-semibold flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors ${
+                aria-label={item.label}
+                title={item.label}
+                className={`tv-focusable touch-pressable min-h-[42px] min-w-[40px] px-2 sm:px-2.5 lg:px-3.5 rounded-xl text-xs md:text-sm font-semibold flex items-center justify-center gap-2 whitespace-nowrap shrink-0 transition-colors ${
                   isActive
                     ? 'bg-white text-black shadow-md'
                     : 'text-zinc-300 hover:text-white hover:bg-white/[0.08]'
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
-                <span>{item.label}</span>
+                <span className="hidden xl:inline">{item.label}</span>
               </button>
             );
           })}
         </nav>
 
-        {/* Right Controls: Search & My List */}
-        <div data-tv-row="true" className="order-2 lg:order-3 flex items-center gap-2">
+        <div data-tv-row="true" className="order-3 shrink-0 flex items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={onOpenSearch}
             aria-label="Pesquisar"
-            className="tv-focusable touch-pressable min-h-[44px] px-3.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.1] text-white text-xs md:text-sm font-medium flex items-center gap-2"
+            title="Pesquisar"
+            className="tv-focusable touch-pressable min-h-[44px] min-w-[42px] px-2.5 xl:px-3.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.1] text-white text-xs md:text-sm font-medium flex items-center justify-center gap-2"
           >
             <Search className="w-4 h-4 text-[#FF3B30]" />
-            <span className="hidden sm:inline">Pesquisar</span>
+            <span className="hidden xl:inline">Pesquisar</span>
           </button>
 
           <button
@@ -108,14 +108,15 @@ export const AppleTopNav: React.FC<AppleTopNavProps> = ({
             data-tv-active={showMyListOnly ? 'true' : undefined}
             onClick={onToggleMyList}
             aria-label="Favoritos e Lista"
-            className={`tv-focusable touch-pressable min-h-[44px] px-3.5 rounded-xl border text-xs md:text-sm font-medium flex items-center gap-2 ${
+            title="Favoritos e Lista"
+            className={`tv-focusable touch-pressable min-h-[44px] min-w-[42px] px-2.5 xl:px-3.5 rounded-xl border text-xs md:text-sm font-medium flex items-center justify-center gap-2 ${
               showMyListOnly
                 ? 'bg-white text-black border-white'
                 : 'bg-white/[0.08] hover:bg-white/[0.14] border-white/[0.1] text-white'
             }`}
           >
             <Bookmark className="w-4 h-4" />
-            <span className="hidden sm:inline">Favoritos</span>
+            <span className="hidden xl:inline">Favoritos</span>
             {myListCount > 0 && (
               <span className="font-mono-nums text-xs opacity-75">{myListCount}</span>
             )}
