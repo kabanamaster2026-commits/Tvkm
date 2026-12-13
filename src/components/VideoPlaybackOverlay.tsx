@@ -81,6 +81,7 @@ export const VideoPlaybackOverlay: React.FC<VideoPlaybackOverlayProps> = ({
   const [isPlaying, setIsPlaying] = useState(true);
   const [isBuffering, setIsBuffering] = useState(playback.mode === 'video');
   const [isMuted, setIsMuted] = useState(false);
+  const [volume, setVolume] = useState(0.85);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [showExternalMenu, setShowExternalMenu] = useState(false);
@@ -99,6 +100,10 @@ export const VideoPlaybackOverlay: React.FC<VideoPlaybackOverlayProps> = ({
   );
   const [showSubMenu, setShowSubMenu] = useState(false);
   const [videoError, setVideoError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (videoRef.current) videoRef.current.volume = volume;
+  }, [volume, activeStream]);
 
   const absolutePlayableUrl = useMemo(() => {
     if (!activeStream.url) return '';
@@ -449,12 +454,9 @@ export const VideoPlaybackOverlay: React.FC<VideoPlaybackOverlayProps> = ({
     } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
       event.preventDefault();
       event.stopPropagation();
-      const media = videoRef.current;
-      if (media) {
-        media.volume = Math.max(0, Math.min(1, media.volume + (event.key === 'ArrowUp' ? 0.05 : -0.05)));
-        media.muted = false;
-      }
+      setVolume((current) => Math.max(0, Math.min(1, current + (event.key === 'ArrowUp' ? 0.05 : -0.05))));
       setIsMuted(false);
+      if (videoRef.current) videoRef.current.muted = false;
     } else if (event.key === ' ' || event.key === 'Enter') {
       event.preventDefault();
       event.stopPropagation();
@@ -808,18 +810,36 @@ export const VideoPlaybackOverlay: React.FC<VideoPlaybackOverlayProps> = ({
             </div>
 
             <div className="relative flex items-center gap-2.5">
-              <button
-                type="button"
-                aria-label={isMuted ? 'Ativar som' : 'Silenciar'}
-                onClick={() => {
-                  wakeControls();
-                  if (videoRef.current) videoRef.current.muted = !isMuted;
-                  setIsMuted((m) => !m);
-                }}
-                className="tv-focusable touch-pressable min-h-[48px] min-w-[48px] rounded-full bg-white/[0.1] border border-white/15 text-white flex items-center justify-center"
-              >
-                {isMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
-              </button>
+              <div className="flex items-center gap-2 rounded-full bg-white/[0.08] border border-white/10 px-3 min-h-[48px]">
+                <button
+                  type="button"
+                  aria-label={isMuted ? 'Ativar som' : 'Silenciar'}
+                  onClick={() => {
+                    wakeControls();
+                    if (videoRef.current) videoRef.current.muted = !isMuted;
+                    setIsMuted((m) => !m);
+                  }}
+                  className="tv-focusable touch-pressable min-h-[44px] min-w-[36px] text-white flex items-center justify-center"
+                >
+                  {isMuted || volume === 0 ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+                </button>
+                <input
+                  type="range"
+                  aria-label="Volume"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={isMuted ? 0 : volume}
+                  onChange={(event) => {
+                    const nextVolume = Number(event.target.value);
+                    setVolume(nextVolume);
+                    setIsMuted(nextVolume === 0);
+                    if (videoRef.current) videoRef.current.muted = nextVolume === 0;
+                    wakeControls();
+                  }}
+                  className="tv-focusable w-20 md:w-28 accent-[#FF3B30] cursor-pointer"
+                />
+              </div>
 
               {rankedSubtitles.length > 0 && (
                 <div className="relative">
