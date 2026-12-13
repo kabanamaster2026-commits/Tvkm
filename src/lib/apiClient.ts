@@ -777,31 +777,56 @@ async function handleStandaloneApi(pathWithQuery: string, init?: RequestInit): P
   return jsonResponse({ error: 'Endpoint indisponível em modo offline.' }, 404);
 }
 
-export async function apiFetch(input: string, init?: RequestInit): Promise<Response> {
-  if (!input.startsWith('/api/')) {
-    return fetch(input, init);
+export function resolvePlaybackUrl(url: string): string {
+  if (!url || !url.startsWith('/api/')) return url;
+  const server = getSavedServerUrl();
+  return server ? `${server}${url}` : url;
+}
+
+async function normalizeServerPlaybackResponse(resp: Response, server: string): Promise<Response> {
+  const contentType = resp.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) return resp;
+  try {
+    const payload = await resp.clone().json();
+    const visit = (value: unknown, key = ''): unknown => {
+      if (Array.isArray(value)) return value.map((item) => visit(item, key));
+      if (!value || typeof value !== 'object') {
+        if (typeof value === 'string' && value.startsWith('/api/') &&
+          ['url', 'playbackUrl', 'torrentStreamUrl', 'streamUrl', 'subtitleUrl'].includes(key)) {
+          return `${server}${value}`;
+        }
+        return value;
+      }
+      return Object.fromEntries(Object.entries(value as Record<string, unknown>)
+        .map(([childKey, child]) => [childKey, visit(child, childKey)]));
+    };
+    const headers = new Headers(resp.headers);
+    headers.delete('content-length');
+    return new Response(JSON.stringify(visit(payload)), {
+      status: resp.status, statusText: resp.statusText, headers,
+    });
+  } catch {
+    return resp;
   }
+}
+
+export async function apiFetch(input: string, init?: RequestInit): Promise<Response> {
+  if (!input.startsWith('/api/')) return fetch(input, init);
 
   const customServer = getSavedServerUrl();
   if (customServer) {
     try {
       const resp = await fetch(`${customServer}${input}`, init);
-      if (resp.status !== 404) return resp;
+      if (resp.status !== 404) return normalizeServerPlaybackResponse(resp, customServer);
     } catch {
-      // Fall back to standalone client API
+      // Continue with the built-in standalone data providers.
     }
   }
 
-  if (isCapacitorStandalone()) {
-    return handleStandaloneApi(input, init);
-  }
-
+  if (isCapacitorStandalone()) return handleStandaloneApi(input, init);
   try {
     const resp = await fetch(input, init);
-    if (resp.status === 404) {
-      return handleStandaloneApi(input, init);
-    }
-    return resp;
+    return resp.status === 404 ? handleStandaloneApi(input, init) : resp;
   } catch {
     return handleStandaloneApi(input, init);
   }

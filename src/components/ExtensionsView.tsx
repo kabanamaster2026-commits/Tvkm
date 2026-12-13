@@ -3,7 +3,7 @@ import { Plus, Trash2, CheckCircle2, Puzzle, KeyRound, Play, Tv, Download } from
 import type { DebridConfig } from '../data/defaults';
 import type { StremioAddon } from '../types/media';
 import type { ActiveVideoPlayback } from './VideoPlaybackOverlay';
-import { apiFetch } from '../lib/apiClient';
+import { apiFetch, getSavedServerUrl, setSavedServerUrl, resolvePlaybackUrl } from '../lib/apiClient';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -31,6 +31,9 @@ export const ExtensionsView: React.FC<ExtensionsViewProps> = ({
 }) => {
   const [addonUrl, setAddonUrl] = useState('');
   const [directLink, setDirectLink] = useState('');
+  const [serverUrl, setServerUrl] = useState(getSavedServerUrl());
+  const [serverState, setServerState] = useState<{ ok: boolean; message: string } | null>(null);
+  const [checkingServer, setCheckingServer] = useState(false);
   const [validating, setValidating] = useState(false);
   const [addonFeedback, setAddonFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
 
@@ -112,6 +115,33 @@ export const ExtensionsView: React.FC<ExtensionsViewProps> = ({
     setTimeout(() => setDebridSaved(false), 2500);
   };
 
+  const handleSaveServer = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = serverUrl.trim().replace(/[/]+$/, '');
+    if (clean && !(clean.startsWith('http://') || clean.startsWith('https://'))) {
+      setServerState({ ok: false, message: 'O endereço tem de começar por http:// ou https://.' });
+      return;
+    }
+    setSavedServerUrl(clean);
+    setCheckingServer(true);
+    setServerState(null);
+    if (!clean) {
+      setServerState({ ok: true, message: 'Modo autónomo ativado. O servidor remoto foi removido.' });
+      setCheckingServer(false);
+      return;
+    }
+    try {
+      const response = await fetch(`${clean}/api/health`, { signal: AbortSignal.timeout(8000) });
+      const data = await response.json();
+      if (!response.ok || data.status !== 'ok') throw new Error(data.error || `HTTP ${response.status}`);
+      setServerState({ ok: true, message: `Ligação ativa · ${data.app || 'Servidor KM Play'}` });
+    } catch (error) {
+      setServerState({ ok: false, message: `Não foi possível contactar o servidor: ${(error as Error).message}` });
+    } finally {
+      setCheckingServer(false);
+    }
+  };
+
   const handlePlayManualStream = (e: React.FormEvent) => {
     e.preventDefault();
     const raw = directLink.trim();
@@ -121,7 +151,7 @@ export const ExtensionsView: React.FC<ExtensionsViewProps> = ({
         title: 'Reprodutor Torrent',
         subtitle: 'Magnet Direto · Android TV / Tablet',
         mode: 'video',
-        url: `/api/torrent/stream?magnet=${encodeURIComponent(raw)}`,
+        url: resolvePlaybackUrl(`/api/torrent/stream?magnet=${encodeURIComponent(raw)}`),
         externalUrl: raw,
         isTorrent: true,
       });
@@ -135,7 +165,7 @@ export const ExtensionsView: React.FC<ExtensionsViewProps> = ({
         title: 'Reprodutor de Addon / Stream',
         subtitle: 'Stream Direto · Android TV / Tablet',
         mode: 'video',
-        url: `${endpoint}?url=${encodeURIComponent(raw)}`,
+        url: resolvePlaybackUrl(`${endpoint}?url=${encodeURIComponent(raw)}`),
         externalUrl: raw,
       });
     }
@@ -151,6 +181,27 @@ export const ExtensionsView: React.FC<ExtensionsViewProps> = ({
           Gere addons Stremio/Nuvio (sem fontes 4K), configura Debrid e reproduz torrents ou links diretamente.
         </p>
       </div>
+
+      <form onSubmit={handleSaveServer} className="p-5 md:p-6 rounded-2xl bg-[#101722]/95 border border-sky-400/20 space-y-4">
+        <div className="flex items-center gap-2.5">
+          <Tv className="w-5 h-5 text-sky-300" />
+          <div>
+            <h2 className="font-display text-lg font-bold text-white">Motor de reprodução KM Play</h2>
+            <p className="text-xs text-zinc-400 mt-1">Liga a app ao servidor KM Play para ativar proxy HLS/DASH, cabeçalhos de origem e motor de torrents.</p>
+          </div>
+        </div>
+        <div className="flex flex-col sm:flex-row gap-3">
+          <input type="url" value={serverUrl} onChange={(e) => setServerUrl(e.target.value)}
+            placeholder="https://o-teu-servidor.example.com"
+            className="tv-focusable flex-1 min-h-[48px] px-4 rounded-xl bg-black/60 border border-white/[0.12] text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-sky-400" />
+          <button type="submit" disabled={checkingServer}
+            className="tv-focusable touch-pressable min-h-[48px] px-6 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-50 text-black text-sm font-bold flex items-center justify-center gap-2 whitespace-nowrap">
+            {checkingServer ? 'A testar...' : 'Guardar e testar'}
+          </button>
+        </div>
+        {serverState && <p role="status" className={`text-sm ${serverState.ok ? 'text-emerald-300' : 'text-rose-300'}`}>{serverState.message}</p>}
+        <p className="text-xs text-zinc-500">Sem servidor configurado, a app continua em modo autónomo; torrents e alguns streams protegidos por cabeçalhos não estarão disponíveis. O servidor tem de ser teu ou estar autorizado por ti.</p>
+      </form>
 
       <form
         onSubmit={handleInstallAddon}
