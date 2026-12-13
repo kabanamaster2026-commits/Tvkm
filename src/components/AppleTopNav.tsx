@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  Home, Film, Clapperboard, Tv, Radio, Music2, Puzzle, Search, Bookmark,
+  Home, Film, Clapperboard, Tv, Radio, Music2, Puzzle, Search, Bookmark, Sparkles,
 } from 'lucide-react';
 import type { AppTab } from '../types/media';
 
@@ -38,7 +38,7 @@ export const AppleTopNav: React.FC<AppleTopNavProps> = ({
         className="tvkm-brand tv-focusable"
         aria-label="TVKM — Início"
       >
-        <span className="tvkm-brand-mark">K</span>
+        <span className="tvkm-brand-mark"><Sparkles className="w-6 h-6" strokeWidth={2.5} /></span>
         <span className="tvkm-brand-copy"><strong>TVKM</strong><small>ENTRETENIMENTO</small></span>
       </button>
 

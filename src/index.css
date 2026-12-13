@@ -337,3 +337,154 @@ textarea:focus-visible, [role="button"]:focus-visible {
   .tvkm-rail-card:hover,.cinema-red-bg main button.group.snap-start:hover { transform:none; }
   .tv-focusable:active { filter:brightness(1.15); }
 }
+
+
+/* TVKM 2026 — unified Max / Spotify / NOS-inspired product system */
+:root {
+  --tvkm-bg:#07090e;
+  --tvkm-panel:#10141d;
+  --tvkm-panel-2:#171d29;
+  --tvkm-line:rgba(255,255,255,.085);
+  --tvkm-muted:#9ba6b8;
+  --tvkm-red:#e50918;
+  --tvkm-green:#1ed760;
+  --tvkm-blue:#35a7ff;
+}
+html { scroll-behavior:smooth; scrollbar-color:#343b49 #090b10; }
+body { background:#07090e; }
+.cinema-red-bg {
+  background:
+    radial-gradient(ellipse at 50% -18%,rgba(55,83,145,.2),transparent 42%),
+    radial-gradient(ellipse at 100% 38%,rgba(24,56,86,.12),transparent 34%),
+    linear-gradient(180deg,#080b12 0%,#07090e 52%,#090c12 100%);
+}
+.tvkm-topbar {
+  background:linear-gradient(180deg,rgba(7,9,14,.98),rgba(7,9,14,.91));
+  border-bottom:1px solid rgba(255,255,255,.075);
+  box-shadow:0 12px 35px rgba(0,0,0,.2);
+}
+.tvkm-topbar-inner { min-height:78px;max-width:2000px;padding-inline:clamp(20px,4vw,76px);gap:clamp(18px,2.7vw,48px); }
+.tvkm-brand-mark {
+  width:44px;height:44px;border-radius:14px;
+  background:linear-gradient(145deg,#36b7ff 0%,#2252d5 48%,#6024a8 100%);
+  box-shadow:0 8px 28px rgba(40,108,235,.32);
+  position:relative;overflow:hidden;
+}
+.tvkm-brand-mark:after { content:"";position:absolute;inset:1px;border-radius:13px;border:1px solid rgba(255,255,255,.26); }
+.tvkm-brand-copy strong { font-size:20px;letter-spacing:.13em; }
+.tvkm-brand-copy small { letter-spacing:.24em;color:#aab4c6; }
+.tvkm-nav { gap:7px; }
+.tvkm-nav-item {
+  position:relative;min-height:46px;padding-inline:clamp(10px,1.25vw,19px);
+  border-radius:11px;font-size:13px;color:#aab2c1;
+}
+.tvkm-nav-item.is-active {
+  background:linear-gradient(180deg,rgba(255,255,255,.105),rgba(255,255,255,.045));
+  border-color:rgba(255,255,255,.12);box-shadow:none;color:#fff;
+}
+.tvkm-nav-item.is-active:after {
+  content:"";position:absolute;left:20%;right:20%;bottom:-7px;height:3px;border-radius:4px;
+  background:linear-gradient(90deg,#2c8cff,#8a5cff);box-shadow:0 0 15px rgba(70,140,255,.65);
+}
+.tvkm-nav-item.is-active svg { color:#72b8ff; }
+.tvkm-icon-button { background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.1); }
+.tvkm-icon-button:hover,.tvkm-icon-button.is-active { background:rgba(64,139,255,.14);border-color:rgba(87,155,255,.32); }
+.tvkm-count { background:#347eff; }
+
+/* Cinema home and catalogue: editorial hero, calm spacing, image-first cards */
+.tvkm-hero {
+  min-height:clamp(470px,57vw,740px)!important;
+  border-radius:0 0 30px 30px!important;
+  box-shadow:0 34px 90px rgba(0,0,0,.35);
+}
+.tvkm-hero > img { filter:saturate(.9) contrast(1.08); }
+.tvkm-hero-shade {
+  background:linear-gradient(0deg,#07090e 0%,rgba(7,9,14,.83) 13%,rgba(7,9,14,.12) 65%,rgba(7,9,14,.12) 100%)!important;
+}
+.tvkm-hero-shade-side {
+  background:linear-gradient(90deg,rgba(7,9,14,.94) 0%,rgba(7,9,14,.76) 34%,rgba(7,9,14,.15) 78%,transparent 100%)!important;
+}
+.tvkm-hero-content { padding-inline:clamp(26px,5vw,88px)!important; }
+.tvkm-hero-content h1 { max-width:860px;font-size:clamp(46px,6.2vw,92px)!important;letter-spacing:-.07em!important; }
+.tvkm-hero-content button:first-child { background:#fff!important;color:#080b12!important;box-shadow:0 10px 30px rgba(255,255,255,.12); }
+.tvkm-hero-content button:first-child:hover { background:#dce9ff!important; }
+.tvkm-rail { margin-top:clamp(30px,3.2vw,48px); }
+.tvkm-rail > div:first-child h2 { font-size:clamp(20px,1.75vw,28px);letter-spacing:-.04em; }
+.tvkm-rail-card { border:1px solid rgba(255,255,255,.07)!important;box-shadow:0 14px 36px rgba(0,0,0,.22); }
+.tvkm-rail-card:hover { border-color:rgba(119,168,255,.42)!important;box-shadow:0 20px 46px rgba(0,0,0,.38); }
+.cinema-red-bg main .px-5.md\\:px-10 { padding-inline:clamp(22px,4vw,72px); }
+.cinema-red-bg main button.group.snap-start { background:#111722;border-color:rgba(255,255,255,.07); }
+.cinema-red-bg main button.group.snap-start:hover { border-color:rgba(102,164,255,.38); }
+.cinema-red-bg main input:focus { border-color:#438fff;box-shadow:0 0 0 3px rgba(67,143,255,.17); }
+
+/* Yuma music becomes a dedicated Spotify-TV-like listening space */
+.cinema-red-bg main [class*="max-w-[1760px]"] {
+  border-radius:30px;
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(30,215,96,.18),transparent 38%),
+    radial-gradient(ellipse at 95% 70%,rgba(28,108,75,.16),transparent 34%),
+    linear-gradient(145deg,#101b16 0%,#0b100e 58%,#101812 100%);
+  border:1px solid rgba(107,220,149,.13);
+  box-shadow:0 30px 100px rgba(0,0,0,.35);
+}
+.cinema-red-bg main [class*="max-w-[1760px]"] h1 {
+  background:linear-gradient(100deg,#fff 8%,#c9ffdb 60%,#1ed760 100%);
+  -webkit-background-clip:text;background-clip:text;
+}
+.cinema-red-bg main [class*="max-w-[1760px]"] button {
+  border-radius:12px;
+}
+.cinema-red-bg main [class*="max-w-[1760px]"] button:focus-visible {
+  outline-color:#b8ffd0!important;box-shadow:0 0 0 6px rgba(30,215,96,.55);
+}
+
+/* Live TV takes cues from a premium operator guide */
+.tvkm-live-page { max-width:1940px!important;padding:clamp(22px,3.4vw,62px)!important; }
+.tvkm-live-page > div:first-child { margin-bottom:24px; }
+.tvkm-live-page > div:first-child h1 { font-size:clamp(32px,3.3vw,52px); }
+.tvkm-live-stage { border-radius:22px!important;border-color:rgba(255,255,255,.13)!important;background:#02040a; }
+.tvkm-live-controls { background:linear-gradient(145deg,#151c29,#0d121b)!important;border-color:rgba(255,255,255,.09)!important; }
+.tvkm-live-guide { background:linear-gradient(180deg,#121a27,#0c111a)!important;border-color:rgba(255,255,255,.09)!important; }
+.tvkm-live-guide > div:first-child { background:rgba(255,255,255,.035); }
+.tvkm-live-guide input { background:#080d15!important;border-color:rgba(255,255,255,.1)!important; }
+.tvkm-live-guide button:focus-visible,.tvkm-live-page button:focus-visible { outline-color:#8ec5ff!important;box-shadow:0 0 0 6px rgba(53,145,255,.55)!important; }
+.tvkm-live-guide .bg-red-500\\/15 { background:rgba(53,145,255,.16)!important;border-left-color:#4b9dff!important; }
+.tvkm-live-guide button:hover { background-color:rgba(255,255,255,.055); }
+
+/* Playback overlays and dialogs: consistent glass, large remote-friendly targets */
+[data-tv-modal="true"],[role="dialog"] { color:#f8faff; }
+[data-tv-modal="true"] button,[role="dialog"] button { min-height:44px; }
+video,audio { accent-color:#438fff; }
+input[type="range"] { accent-color:#438fff; }
+.tv-focusable:focus-visible,.tv-mode-active .tv-focusable:focus {
+  outline:3px solid #fff!important;outline-offset:4px;
+  box-shadow:0 0 0 7px rgba(54,132,255,.72),0 18px 44px rgba(0,0,0,.6)!important;
+}
+.tvkm-topbar button:focus-visible { outline-color:#fff!important;box-shadow:0 0 0 6px rgba(55,133,255,.65)!important; }
+
+/* Landscape tablet and Android TV: no clipped navigation, touch scroll and D-pad focus */
+@media (min-width:701px) and (max-width:1180px) and (orientation:landscape) {
+  .tvkm-topbar-inner { min-height:72px;padding-inline:18px;gap:12px; }
+  .tvkm-brand-copy { display:flex; }
+  .tvkm-brand-copy strong { font-size:16px; }
+  .tvkm-nav-item { padding-inline:9px;font-size:11px;gap:6px; }
+  .tvkm-actions { gap:5px; }
+  .tvkm-icon-button { padding-inline:9px; }
+  .tvkm-hero { min-height:clamp(380px,52vw,560px)!important; }
+  .tvkm-live-page > .grid { grid-template-columns:minmax(0,1.65fr) minmax(310px,1fr); }
+}
+@media (min-width:1181px) {
+  .tvkm-topbar-inner { min-height:84px; }
+  .tvkm-live-page > .grid { grid-template-columns:minmax(0,1.8fr) minmax(390px,1fr); }
+}
+@media (max-width:700px) {
+  .tvkm-topbar-inner { min-height:66px;padding-inline:10px; }
+  .tvkm-brand-mark { width:38px;height:38px; }
+  .tvkm-nav-item { min-width:42px;padding-inline:10px; }
+  .tvkm-hero { min-height:490px!important;border-radius:0 0 18px 18px!important; }
+  .tvkm-hero-content h1 { font-size:clamp(38px,10vw,58px)!important; }
+}
+@media (orientation:landscape) and (max-height:560px) {
+  .tvkm-topbar-inner { min-height:58px; }
+  .tvkm-hero { min-height:340px!important; }
+}
