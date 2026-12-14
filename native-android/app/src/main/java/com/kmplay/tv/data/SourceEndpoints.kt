@@ -2,10 +2,10 @@ package com.kmplay.tv.data
 
 /**
  * Public addon manifests used by KM Play.
- * PlavioHD may require a configured manifest URL from its official configure page.
+ * Stremio-compatible addon manifests used by KM Play.
  */
 object SourceEndpoints {
-    const val PLAVIO = "https://hd.plavio.site"
+    const val PLAVIO = "https://hd.plavio.site/manifest.json"
     const val PLAVIO_META = "https://plaviometa.vercel.app/manifest.json"
     const val OPEN_SUBTITLES = "https://opensubtitles-v3.strem.io/manifest.json"
     const val CINEMETA = "https://v3-cinemeta.strem.io"
