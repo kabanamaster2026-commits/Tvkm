@@ -127,6 +127,46 @@ private fun InputField(value: String, onValueChange: (String) -> Unit, hint: Str
 }
 
 @Composable
+private fun TopNavItem(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    var focused by remember { mutableStateOf(false) }
+    val tint = when {
+        selected || focused -> White
+        else -> Muted
+    }
+    Column(
+        modifier = Modifier
+            .widthIn(min = 70.dp)
+            .height(50.dp)
+            .onFocusChanged { focused = it.isFocused }
+            .clickable(onClick = onClick)
+            .focusable()
+            .padding(horizontal = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            label,
+            color = tint,
+            fontSize = 11.sp,
+            fontWeight = if (selected || focused) FontWeight.Bold else FontWeight.Medium,
+            maxLines = 1
+        )
+        Spacer(Modifier.height(8.dp))
+        Box(
+            Modifier
+                .width(if (selected) 24.dp else if (focused) 18.dp else 0.dp)
+                .height(3.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(if (selected || focused) Accent else Color.Transparent)
+        )
+    }
+}
+
+@Composable
 private fun KMPlayApp() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -541,42 +581,50 @@ private fun KMPlayApp() {
             if (playerUrl == null) {
                 Column(Modifier.fillMaxSize()) {
                     Row(
-                        Modifier.fillMaxWidth().height(78.dp).background(Brush.verticalGradient(listOf(Color(0xFF172235), Color(0xFF0B101A)))).padding(horizontal = 30.dp, vertical = 10.dp),
+                        Modifier
+                            .fillMaxWidth()
+                            .height(76.dp)
+                            .background(Brush.verticalGradient(listOf(Color(0xFF172235), Color(0xFF0B101A))))
+                            .padding(horizontal = 34.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(18.dp)
                     ) {
-                        Text("KM", color = Accent, fontSize = 34.sp, fontWeight = FontWeight.Black)
-                        Text("PLAY", color = White, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
-                        Spacer(Modifier.width(18.dp))
+                        Box(
+                            Modifier.size(42.dp).clip(RoundedCornerShape(13.dp))
+                                .background(Brush.linearGradient(listOf(Accent, Color(0xFF3478B9)))),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("KM", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Black)
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                            Text("KM PLAY", color = White, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 1.8.sp)
+                            Text("ENTERTAINMENT", color = Muted, fontSize = 7.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                        }
+                        Spacer(Modifier.width(8.dp))
                         Row(
                             Modifier.weight(1f).horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            horizontalArrangement = Arrangement.spacedBy(9.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             listOf("INÍCIO", "FILMES", "SÉRIES", "TV", "MÚSICA", "PESQUISAR", "DEFINIÇÕES").forEach { destination ->
-                                FocusSurface(
-                                    modifier = Modifier.width(if (destination == "DEFINIÇÕES") 108.dp else 88.dp).height(44.dp),
-                                    selected = tab == destination,
-                                    onClick = {
-                                        tab = destination
-                                        error = null
-                                        when (destination) {
-                                            "FILMES", "SÉRIES" -> loadCatalogs(destination)
-                                            "TV" -> loadTvChannels()
-                                            "PESQUISAR" -> { catalogs = emptyList(); globalSearch = "" }
-                                        }
-                                    }
-                                ) {
-                                    Box(Modifier.fillMaxSize().padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
-                                        Text(destination, color = if (tab == destination) White else Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                TopNavItem(destination, tab == destination) {
+                                    tab = destination
+                                    error = null
+                                    when (destination) {
+                                        "FILMES", "SÉRIES" -> loadCatalogs(destination)
+                                        "TV" -> loadTvChannels()
+                                        "PESQUISAR" -> { catalogs = emptyList(); globalSearch = "" }
                                     }
                                 }
                             }
                         }
+                        if (loading) {
+                            Text("A CARREGAR", color = Accent, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                        }
                     }
 
                     Column(
-                        Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(start = 38.dp, end = 38.dp, top = 28.dp, bottom = 36.dp),
+                        Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(start = 42.dp, end = 42.dp, top = 26.dp, bottom = 38.dp),
                         verticalArrangement = Arrangement.spacedBy(22.dp)
                     ) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
