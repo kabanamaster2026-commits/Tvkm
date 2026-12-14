@@ -265,7 +265,7 @@ private fun KMPlayApp() {
                                 }
                             }
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                                items(if (tab == "TV" || tab == "MÚSICA") playlist else catalogs, key = { if (it is PlaylistItem) it.url else (it as MediaItem).id }) { item ->
+                                items(if (tab == "TV") playlist else if (tab == "MÚSICA") emptyList<PlaylistItem>() else catalogs, key = { if (it is PlaylistItem) it.url else (it as MediaItem).id }) { item ->
                                     val title = if (item is PlaylistItem) item.name else (item as MediaItem).name
                                     val subtitle = if (item is PlaylistItem) item.group else (item as MediaItem).year
                                     Box(Modifier.width(170.dp).height(190.dp).background(Panel, RoundedCornerShape(16.dp)).onFocusChanged { }.clickable {
