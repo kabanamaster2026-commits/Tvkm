@@ -58,9 +58,12 @@ class StremioAddonClient {
         )
     }
 
-    fun catalog(addon: AddonConfig, type: String, id: String): List<MediaItem> {
+    fun catalog(addon: AddonConfig, type: String, id: String, extra: Map<String, String> = emptyMap()): List<MediaItem> {
         val base = normalizeManifestUrl(addon.manifestUrl).removeSuffix("/manifest.json")
-        val json = getJson("$base/catalog/$type/$id.json")
+        val suffix = if (extra.isEmpty()) "" else "/" + extra.entries.joinToString("&") { (key, value) ->
+            "$key=${URLEncoder.encode(value, Charsets.UTF_8.name())}"
+        }
+        val json = getJson("$base/catalog/$type/$id$suffix.json")
         val metas = json.optJSONObject("metas")?.optJSONArray("metas") ?: json.optJSONArray("metas")
         return buildList {
             if (metas != null) for (i in 0 until metas.length()) {
