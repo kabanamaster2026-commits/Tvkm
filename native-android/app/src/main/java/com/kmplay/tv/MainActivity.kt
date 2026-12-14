@@ -632,16 +632,23 @@ private fun KMPlayApp() {
                             "INÍCIO" -> {
                                 Box(Modifier.fillMaxWidth().height(340.dp).shadow(26.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp)).background(Surface2)) {
                                     val hero = catalogs.firstOrNull { it.background.isNotBlank() } ?: catalogs.firstOrNull()
-                                    if (hero != null && hero.background.isNotBlank()) {
-                                        AsyncImage(model = hero.background, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                                    val heroArtwork = hero?.background?.takeIf { it.isNotBlank() } ?: hero?.poster
+                                    if (!heroArtwork.isNullOrBlank()) {
+                                        AsyncImage(model = heroArtwork, contentDescription = hero?.name, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                                     }
-                                    Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Ink.copy(alpha = .96f), Ink.copy(alpha = .56f), Color.Transparent))))
-                                    Column(Modifier.align(Alignment.CenterStart).padding(26.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                        Text("KM PLAY ORIGINAL EXPERIENCE", color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                                        Text("Tudo o que gostas.\nNum só lugar.", color = White, fontSize = 42.sp, fontWeight = FontWeight.Black, lineHeight = 46.sp)
-                                        Text("Filmes  ·  Séries  ·  TV  ·  Música", color = Muted, fontSize = 14.sp)
+                                    Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Ink.copy(alpha = .98f), Ink.copy(alpha = .70f), Ink.copy(alpha = .12f), Color.Transparent))))
+                                    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Ink.copy(alpha = .18f), Ink.copy(alpha = .78f)))))
+                                    Column(Modifier.align(Alignment.CenterStart).padding(start = 32.dp, top = 24.dp, bottom = 24.dp).widthIn(max = 590.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                                        Text(if (hero != null) "EM DESTAQUE  ·  KM PLAY" else "KM PLAY  ·  O TEU ENTRETENIMENTO", color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                                        Text(hero?.name ?: "Tudo o que gostas.\nNum só lugar.", color = White, fontSize = if (hero != null) 38.sp else 42.sp, fontWeight = FontWeight.Black, lineHeight = 44.sp, maxLines = 2)
+                                        if (hero != null) {
+                                            Text(listOfNotNull(hero.year.takeIf { it.isNotBlank() }, hero.genres.takeIf { it.isNotEmpty() }?.take(2)?.joinToString("  ·  ")).joinToString("  ·  "), color = Muted, fontSize = 12.sp, maxLines = 1)
+                                            if (hero.description.isNotBlank()) Text(hero.description, color = White.copy(alpha = .86f), fontSize = 13.sp, maxLines = 2)
+                                        } else {
+                                            Text("Filmes  ·  Séries  ·  TV em direto  ·  Música", color = Muted, fontSize = 14.sp)
+                                        }
                                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                            if (hero != null) Button(onClick = { loadStreams(hero) }) { Text("▶  Reproduzir") }
+                                            if (hero != null) Button(onClick = { loadStreams(hero) }) { Text("▶  VER AGORA") }
                                             Button(onClick = { tab = "FILMES"; loadCatalogs("FILMES") }) { Text("Explorar filmes") }
                                             Button(onClick = { tab = "TV"; loadTvChannels() }) { Text("TV em direto") }
                                         }
