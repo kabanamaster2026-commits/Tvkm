@@ -142,7 +142,7 @@ private fun KMPlayApp() {
         )
     }
     var catalogs by remember { mutableStateOf(emptyList<MediaItem>()) }
-    var playlist by remember { mutableStateOf(emptyList<PlaylistItem>()) }
+    var tvChannels by remember { mutableStateOf(emptyList<TvChannel>()) }
     var selectedMedia by remember { mutableStateOf<MediaItem?>(null) }
     var streams by remember { mutableStateOf(emptyList<StreamItem>()) }
     var playerUrl by remember { mutableStateOf<String?>(null) }
@@ -384,9 +384,20 @@ Num só lugar.", color = White, fontSize = 30.sp, fontWeight = FontWeight.Black,
                                     LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                         items(channels, key = { it.url }) { channel ->
                                             FocusSurface(Modifier.width(150.dp).height(100.dp), onClick = {
-                                                playerHeaders = channel.headers
-                                                nowPlayingTitle = channel.name
-                                                playerUrl = channel.url
+                                                loading = true
+                                                error = null
+                                                scope.launch {
+                                                    try {
+                                                        val resolved = withContext(Dispatchers.IO) { tvClient.resolve(channel) }
+                                                        playerHeaders = resolved.headers
+                                                        nowPlayingTitle = resolved.name
+                                                        playerUrl = resolved.url
+                                                    } catch (e: Exception) {
+                                                        error = e.message ?: "Não foi possível abrir o canal."
+                                                    } finally {
+                                                        loading = false
+                                                    }
+                                                }
                                             }) {
                                                 Row(Modifier.fillMaxSize().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                                     if (channel.logo.isNotBlank()) {
