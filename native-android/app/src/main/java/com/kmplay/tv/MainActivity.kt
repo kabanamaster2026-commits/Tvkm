@@ -605,7 +605,7 @@ private fun KMPlayApp() {
                     }
 
                     Column(
-                        .fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(start = 40.dp, end = 40.dp, top = 22.dp, bottom = 46.dp),
+                        Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(start = 40.dp, end = 40.dp, top = 22.dp, bottom = 46.dp),
                         verticalArrangement = Arrangement.spacedBy(22.dp)
                     ) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -664,11 +664,28 @@ private fun KMPlayApp() {
                                         }
                                     }
                                 }
-                                if (catalogs.isNotEmpty()) {
+                                catalogShelves.forEachIndexed { shelfIndex, shelf ->
+                                    Text(shelf.title.uppercase(), color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                                    LazyRow(modifier = Modifier.focusGroup(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                        items(shelf.items.take(18), key = { "home-shelf-${shelfIndex}-${it.type}-${it.id}" }) { item ->
+                                            FocusSurface(Modifier.width(188.dp).height(282.dp), onClick = { loadStreams(item) }) {
+                                                Box(Modifier.fillMaxSize()) {
+                                                    AsyncImage(model = item.poster, contentDescription = item.name, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                                                    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Ink.copy(alpha = .97f)))))
+                                                    Column(Modifier.align(Alignment.BottomStart).padding(13.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                                        Text(item.name, color = White, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 2)
+                                                        Text(item.year.ifBlank { shelf.source }, color = Muted, fontSize = 10.sp)
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                if (catalogShelves.isEmpty() && catalogs.isNotEmpty()) {
                                     Text("FILMES PARA DESCOBRIR", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                                     LazyRow(modifier = Modifier.focusGroup(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                                         items(catalogs.take(16), key = { "home-${it.type}-${it.id}" }) { item ->
-                                            FocusSurface(.width(188.dp).height(282.dp), onClick = { loadStreams(item) }) {
+                                            FocusSurface(Modifier.width(188.dp).height(282.dp), onClick = { loadStreams(item) }) {
                                                 Box(Modifier.fillMaxSize()) {
                                                     AsyncImage(model = item.poster, contentDescription = item.name, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                                                     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Ink.copy(alpha = .96f)))))
