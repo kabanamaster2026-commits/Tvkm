@@ -59,6 +59,7 @@ private fun KMPlayApp() {
     val scope = rememberCoroutineScope()
     val addonClient = remember { StremioAddonClient() }
     val tvClient = remember { TvPortuguesaClient() }
+    val yumaClient = remember { YumaMusicClient() }
     val prefs = remember { context.getSharedPreferences("kmplay_native", android.content.Context.MODE_PRIVATE) }
     val player = remember { ExoPlayer.Builder(context).build() }
     var tab by remember { mutableStateOf("INÍCIO") }
@@ -75,6 +76,8 @@ private fun KMPlayApp() {
     var addonUrl by remember { mutableStateOf(prefs.getString("addon_url", SourceEndpoints.PLAVIO) ?: SourceEndpoints.PLAVIO) }
     var m3uUrl by remember { mutableStateOf(prefs.getString("m3u_url", "") ?: "") }
     var musicUrl by remember { mutableStateOf(prefs.getString("music_url", "") ?: "") }
+    var musicSearch by remember { mutableStateOf("") }
+    var yumaTracks by remember { mutableStateOf(emptyList<YumaTrack>()) }
 
     DisposableEffect(Unit) { onDispose { player.release() } }
 
@@ -108,6 +111,41 @@ private fun KMPlayApp() {
                 if (loaded.isEmpty()) error = "O addon TV Portuguesa não devolveu canais disponíveis."
             } catch (e: Exception) {
                 error = e.message ?: "Não foi possível carregar a TV Portuguesa."
+            } finally {
+                loading = false
+            }
+        }
+    }
+
+    fun searchYuma() {
+        if (musicSearch.isBlank()) {
+            error = "Escreve o nome de uma música ou artista."
+            return
+        }
+        loading = true
+        error = null
+        scope.launch {
+            try {
+                yumaTracks = withContext(Dispatchers.IO) { yumaClient.search(musicSearch.trim()) }
+                if (yumaTracks.isEmpty()) error = "O Yuma não encontrou resultados."
+            } catch (e: Exception) {
+                error = e.message ?: "Não foi possível pesquisar no Yuma."
+            } finally {
+                loading = false
+            }
+        }
+    }
+
+    fun playYuma(track: YumaTrack) {
+        loading = true
+        error = null
+        scope.launch {
+            try {
+                val url = withContext(Dispatchers.IO) { yumaClient.resolveAudio(track.videoId) }
+                playerHeaders = emptyMap()
+                playerUrl = url
+            } catch (e: Exception) {
+                error = e.message ?: "Não foi possível iniciar esta faixa no Yuma."
             } finally {
                 loading = false
             }
@@ -159,7 +197,7 @@ private fun KMPlayApp() {
                                 .onFocusChanged { focused = it.isFocused }
                                 .clickable {
                                     tab = item
-                                    when (item) { "FILMES", "SÉRIES" -> loadCatalogs(item); "TV" -> loadTvChannels(); "MÚSICA" -> if ((musicUrl.ifBlank { m3uUrl }).isNotBlank()) loadM3u(musicUrl.ifBlank { m3uUrl }, "MÚSICA") }
+                                    when (item) { "FILMES", "SÉRIES" -> loadCatalogs(item); "TV" -> loadTvChannels(); "MÚSICA" -> Unit }
                                 }.focusable().padding(horizontal = 12.dp, vertical = 14.dp)
                         ) { Text(item, color = if (tab == item) White else Muted, fontWeight = FontWeight.SemiBold) }
                     }
@@ -185,13 +223,44 @@ private fun KMPlayApp() {
                         "FILMES", "SÉRIES", "TV", "MÚSICA" -> {
                             if (tab == "TV" || tab == "MÚSICA") {
                                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    Button(onClick = { if (tab == "TV") loadTvChannels() else if ((musicUrl.ifBlank { m3uUrl }).isNotBlank()) loadM3u(musicUrl.ifBlank { m3uUrl }, "MÚSICA") else error = "A música Yuma será ligada nesta secção." }) { Text(if (tab == "TV") "Carregar TV Portuguesa" else "Carregar música") }
+                                    if (tab == "TV") {
+                                        Button(onClick = { loadTvChannels() }) { Text("Carregar TV Portuguesa") }
+                                    } else {
+                                        BasicTextField(
+                                            value = musicSearch,
+                                            onValueChange = { musicSearch = it },
+                                            singleLine = true,
+                                            textStyle = androidx.compose.ui.text.TextStyle(color = White, fontSize = 16.sp),
+                                            modifier = Modifier.weight(1f).background(Panel, RoundedCornerShape(10.dp)).padding(14.dp)
+                                        )
+                                        Button(onClick = { searchYuma() }) { Text("Pesquisar no Yuma") }
+                                    }
                                     Button(onClick = { tab = "ADDONS" }) { Text("Configurar fontes") }
                                 }
                                 Spacer(Modifier.height(14.dp))
                             }
                             if (loading) Text("A carregar…", color = Muted)
                             error?.let { Text(it, color = Color(0xFFFF8B8B)) }
+                            if (tab == "MÚSICA" && yumaTracks.isNotEmpty()) {
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                    items(yumaTracks, key = { it.videoId }) { track ->
+                                        Box(
+                                            Modifier.width(190.dp).height(150.dp)
+                                                .background(Panel, RoundedCornerShape(16.dp))
+                                                .clickable { playYuma(track) }
+                                                .focusable().padding(14.dp),
+                                            contentAlignment = Alignment.BottomStart
+                                        ) {
+                                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                Text(track.title, color = White, fontWeight = FontWeight.Bold, maxLines = 2)
+                                                Text(track.artist, color = Muted, fontSize = 12.sp, maxLines = 1)
+                                                Text(track.duration, color = Muted, fontSize = 11.sp)
+                                                Text("REPRODUZIR  ›", color = Accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                                 items(if (tab == "TV" || tab == "MÚSICA") playlist else catalogs, key = { if (it is PlaylistItem) it.url else (it as MediaItem).id }) { item ->
                                     val title = if (item is PlaylistItem) item.name else (item as MediaItem).name
