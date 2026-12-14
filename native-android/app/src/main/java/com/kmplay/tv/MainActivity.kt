@@ -229,6 +229,7 @@ private fun KMPlayApp() {
     var musicQueue by remember { mutableStateOf(musicQueueStore.load().tracks) }
     var musicQueueIndex by remember { mutableIntStateOf(musicQueueStore.load().currentIndex) }
     var isMusicPlayback by remember { mutableStateOf(false) }
+    var musicPaused by remember { mutableStateOf(false) }
     var musicSection by remember { mutableStateOf("DESTAQUES") }
     var musicFavorites by remember { mutableStateOf(musicLibrary.tracks(MusicLibraryStore.FAVORITES)) }
     var playlistNames by remember { mutableStateOf(musicLibrary.playlistNames()) }
@@ -377,6 +378,7 @@ private fun KMPlayApp() {
                 playerHeaders = emptyMap()
                 nowPlayingTitle = "${track.title} · ${track.artist}"
                 isMusicPlayback = true
+                musicPaused = false
                 playerUrl = resolved
             } catch (e: Exception) {
                 error = e.message ?: "Não foi possível reproduzir esta faixa."
@@ -839,18 +841,7 @@ private fun KMPlayApp() {
                                                 Text("KM PLAY  ·  EM DIRETO", color = Accent, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                                                 Text(featured.name, color = White, fontSize = 30.sp, fontWeight = FontWeight.Black)
                                                 Text("Canais em direto · TV Portuguesa", color = Muted, fontSize = 14.sp)
-                                                Button(onClick = {
-                                                    loading = true
-                                                    scope.launch {
-                                                        try {
-                                                            val live = withContext(Dispatchers.IO) { tvClient.resolve(featured) }
-                                                            playerHeaders = live.headers
-                                                            nowPlayingTitle = live.name
-                                                            playerUrl = live.url
-                                                        } catch (e: Exception) { error = e.message ?: "Não foi possível abrir o canal." }
-                                                        finally { loading = false }
-                                                    }
-                                                }) { Text("▶  VER AGORA") }
+                                                Button(onClick = { playTvChannel(featured) }) { Text("▶  VER AGORA") }
                                             }
                                         }
                                     }
@@ -1150,13 +1141,21 @@ private fun KMPlayApp() {
                             Text(currentTrack?.let { "${it.title} · ${it.artist}" } ?: nowPlayingTitle, color = White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Button(onClick = { playPreviousYuma() }, enabled = musicQueueIndex > 0) { Text("Anterior") }
-                                Button(onClick = { player.pause(); player.play() }) { Text("Play") }
+                                Button(onClick = {
+                                    if (player.isPlaying) {
+                                        player.pause()
+                                        musicPaused = true
+                                    } else {
+                                        player.play()
+                                        musicPaused = false
+                                    }
+                                }) { Text(if (musicPaused) "Retomar" else "Pausar") }
                                 Button(onClick = { playNextYuma() }, enabled = musicQueueIndex < musicQueue.lastIndex) { Text("Seguinte") }
                             }
                         }
                     }
                     Button(
-                        onClick = { player.pause(); playerUrl = null; playerHeaders = emptyMap(); isMusicPlayback = false },
+                        onClick = { player.pause(); playerUrl = null; playerHeaders = emptyMap(); isMusicPlayback = false; musicPaused = false },
                         modifier = Modifier.align(Alignment.TopEnd).padding(20.dp)
                     ) { Text("Fechar") }
                 }
