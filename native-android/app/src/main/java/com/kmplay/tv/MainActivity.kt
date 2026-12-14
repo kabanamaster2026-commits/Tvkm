@@ -168,6 +168,7 @@ private fun KMPlayApp() {
     var catalogs by remember { mutableStateOf(emptyList<MediaItem>()) }
     var catalogShelves by remember { mutableStateOf(emptyList<CatalogShelf>()) }
     var providerShelves by remember { mutableStateOf(emptyList<CatalogShelf>()) }
+    var selectedProvider by remember { mutableStateOf("") }
     var tvChannels by remember { mutableStateOf(emptyList<TvChannel>()) }
     var selectedMedia by remember { mutableStateOf<MediaItem?>(null) }
     var streams by remember { mutableStateOf(emptyList<StreamItem>()) }
@@ -198,6 +199,7 @@ private fun KMPlayApp() {
 
     fun loadCatalogs(section: String, selectedGenre: String = "") {
         genre = if (selectedGenre.isBlank()) "Todos" else selectedGenre
+        selectedProvider = ""
         loading = true
         error = null
         scope.launch {
@@ -565,14 +567,18 @@ private fun KMPlayApp() {
                                 if (providerShelves.isNotEmpty()) {
                                     Text("POR SERVIÇO DE STREAMING", color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                                     LazyRow(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                                        item {
+                                            FocusSurface(Modifier.height(42.dp).widthIn(min = 82.dp), selected = selectedProvider.isBlank(), onClick = { selectedProvider = "" }) {
+                                                Box(Modifier.fillMaxSize().padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+                                                    Text("Todos", color = White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                                }
+                                            }
+                                        }
                                         items(providerShelves, key = { "provider-${it.source}-${it.title}" }) { shelf ->
                                             FocusSurface(
                                                 Modifier.height(42.dp).widthIn(min = 112.dp),
-                                                selected = genre == shelf.title,
-                                                onClick = {
-                                                    genre = shelf.title
-                                                    catalogs = shelf.items
-                                                }
+                                                selected = selectedProvider == shelf.title,
+                                                onClick = { selectedProvider = shelf.title }
                                             ) {
                                                 Box(Modifier.fillMaxSize().padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
                                                     Text(shelf.title, color = White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -581,8 +587,9 @@ private fun KMPlayApp() {
                                         }
                                     }
                                 }
-                                if (catalogShelves.isNotEmpty()) {
-                                    catalogShelves.forEachIndexed { index, shelf ->
+                                val visibleShelves = if (selectedProvider.isBlank()) catalogShelves else catalogShelves.filter { it.title == selectedProvider }
+                                if (visibleShelves.isNotEmpty()) {
+                                    visibleShelves.forEachIndexed { index, shelf ->
                                         Text(shelf.title.uppercase(), color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                                         LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                                             items(shelf.items, key = { "${shelf.source}-${shelf.title}-${it.type}-${it.id}" }) { item ->
@@ -594,6 +601,29 @@ private fun KMPlayApp() {
                                                             Text(item.name, color = White, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 2)
                                                             Text(item.year, color = Muted, fontSize = 10.sp)
                                                         }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                val genreRows = catalogs.flatMap { item ->
+                                    item.genres.map { it to item }
+                                }.groupBy({ it.first }, { it.second })
+                                    .filterValues { it.size >= 2 }
+                                    .toList()
+                                    .sortedBy { it.first }
+                                if (genreRows.isNotEmpty() && selectedProvider.isBlank()) {
+                                    Text("EXPLORAR POR CATEGORIA", color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                                    genreRows.forEach { (category, titles) ->
+                                        Text(category.uppercase(), color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                                        LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                            items(titles.distinctBy { it.id }, key = { "genre-${category}-${it.type}-${it.id}" }) { item ->
+                                                FocusSurface(Modifier.width(136.dp).height(208.dp), onClick = { loadStreams(item) }) {
+                                                    Box(Modifier.fillMaxSize()) {
+                                                        AsyncImage(model = item.poster, contentDescription = item.name, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                                                        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Ink.copy(alpha = .96f)))))
+                                                        Text(item.name, color = White, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.BottomStart).padding(10.dp), maxLines = 2)
                                                     }
                                                 }
                                             }
