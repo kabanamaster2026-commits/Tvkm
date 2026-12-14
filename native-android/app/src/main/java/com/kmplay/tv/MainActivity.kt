@@ -191,8 +191,8 @@ private fun KMPlayApp() {
         error = null
         scope.launch {
             try {
-                playlist = withContext(Dispatchers.IO) { tvClient.channels() }
-                if (playlist.isEmpty()) error = "O addon TV Portuguesa não devolveu canais disponíveis."
+                tvChannels = withContext(Dispatchers.IO) { tvClient.channels() }
+                if (tvChannels.isEmpty()) error = "O addon TV Portuguesa não devolveu canais disponíveis."
             } catch (e: Exception) {
                 error = e.message ?: "Não foi possível carregar a TV Portuguesa."
             } finally {
@@ -323,8 +323,7 @@ private fun KMPlayApp() {
                                     Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Ink.copy(alpha = .96f), Ink.copy(alpha = .56f), Color.Transparent))))
                                     Column(Modifier.align(Alignment.CenterStart).padding(26.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                         Text("KM PLAY ORIGINAL EXPERIENCE", color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                                        Text("Tudo o que gostas.
-Num só lugar.", color = White, fontSize = 30.sp, fontWeight = FontWeight.Black, lineHeight = 34.sp)
+                                        Text("Tudo o que gostas.\\nNum só lugar.", color = White, fontSize = 30.sp, fontWeight = FontWeight.Black, lineHeight = 34.sp)
                                         Text("Filmes  ·  Séries  ·  TV  ·  Música", color = Muted, fontSize = 14.sp)
                                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                             Button(onClick = { tab = "FILMES"; loadCatalogs("FILMES") }) { Text("Explorar filmes") }
@@ -377,12 +376,12 @@ Num só lugar.", color = White, fontSize = 30.sp, fontWeight = FontWeight.Black,
                                     Button(onClick = { loadTvChannels() }) { Text("Atualizar canais") }
                                     Text("TV PORTUGUESA", color = Muted, fontSize = 10.sp, modifier = Modifier.align(Alignment.CenterVertically))
                                 }
-                                if (playlist.isEmpty() && !loading) Text("Carrega os canais para começar.", color = Muted)
-                                val groups = playlist.groupBy { it.group }.toList()
+                                if (tvChannels.isEmpty() && !loading) Text("Carrega os canais para começar.", color = Muted)
+                                val groups = tvChannels.groupBy { it.group }.toList()
                                 groups.forEach { (group, channels) ->
                                     Text(group.uppercase(), color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                                     LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                        items(channels, key = { it.url }) { channel ->
+                                        items(channels, key = { it.id }) { channel ->
                                             FocusSurface(Modifier.width(150.dp).height(100.dp), onClick = {
                                                 loading = true
                                                 error = null
