@@ -153,25 +153,25 @@ private fun KmPlayLiveTv() {
                         factory = { ctx ->
                             PlayerView(ctx).apply {
                                 this.player = player
-                                useController = true
-                                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+                                useController = false
+                                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FILL
                                 setShowBuffering(PlayerView.SHOW_BUFFERING_ALWAYS)
                             }
                         },
-                        update = { it.player = player },
+                        update = {
+                            it.player = player
+                            it.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FILL
+                        },
                         modifier = Modifier.fillMaxSize()
                     )
-                    Row(
-                        Modifier.align(Alignment.TopStart).padding(18.dp)
-                            .clip(RoundedCornerShape(24.dp)).background(Color.Black.copy(alpha = .65f))
-                            .clickable { player.pause(); playing = false }.focusable()
-                            .padding(horizontal = 18.dp, vertical = 11.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("‹  VOLTAR AOS CANAIS", color = White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        Spacer(Modifier.width(14.dp))
-                        Text(selected?.name.orEmpty(), color = White, fontSize = 12.sp)
-                    }
+                    // A single tap anywhere on the video returns to the channel list.
+                    Box(
+                        Modifier.fillMaxSize()
+                            .clickable {
+                                player.pause()
+                                playing = false
+                            }
+                    )
                 }
             } else {
                 Column(Modifier.fillMaxSize()) {
