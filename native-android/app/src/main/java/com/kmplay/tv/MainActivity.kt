@@ -61,10 +61,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-private val Ink = Color(0xFF080B12)
-private val Surface = Color(0xFF111827)
-private val Surface2 = Color(0xFF1A2638)
-private val Accent = Color(0xFF62E7D5)
+private val Ink = Color(0xFF05070D)
+private val Surface = Color(0xFF0D1421)
+private val Surface2 = Color(0xFF172338)
+private val Accent = Color(0xFF55E6D0)
 private val AccentPink = Color(0xFFA78BFA)
 private val Muted = Color(0xFFA6B2C4)
 private val White = Color(0xFFF8FAFF)
@@ -119,30 +119,26 @@ private fun TopNavItem(
     onClick: () -> Unit
 ) {
     KmTvFocusableCard(
-        modifier = Modifier.widthIn(min = 78.dp).height(54.dp),
+        modifier = Modifier.widthIn(min = 92.dp).height(58.dp),
         selected = selected,
         onClick = onClick
     ) {
-        Column(
-            Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 7.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Text(
-                label,
-                color = if (selected) White else Muted,
-                fontSize = 11.sp,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                maxLines = 1
-            )
-            Spacer(Modifier.height(6.dp))
-            Box(
-                Modifier
-                    .width(if (selected) 24.dp else 8.dp)
-                    .height(3.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(if (selected) Accent else Color.White.copy(alpha = .14f))
-            )
+        Box(Modifier.fillMaxSize().padding(horizontal = 15.dp), contentAlignment = Alignment.Center) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                Text(
+                    label,
+                    color = if (selected) White else Color(0xFFB8C3D4),
+                    fontSize = 12.sp,
+                    fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
+                    letterSpacing = .35.sp,
+                    maxLines = 1
+                )
+                Box(
+                    Modifier.width(if (selected) 30.dp else 5.dp).height(3.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(if (selected) Accent else Color.Transparent)
+                )
+            }
         }
     }
 }
@@ -594,22 +590,22 @@ private fun KMPlayApp() {
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .height(84.dp)
-                            .background(Brush.verticalGradient(listOf(Color(0xFF18283B), Color(0xFF080B12))))
-                            .padding(horizontal = 38.dp, vertical = 9.dp),
+                            .height(104.dp)
+                            .background(Brush.verticalGradient(listOf(Color(0xFF17263A), Color(0xFF080D17))))
+                            .padding(horizontal = 54.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(18.dp)
+                        horizontalArrangement = Arrangement.spacedBy(25.dp)
                     ) {
                         Box(
-                            Modifier.size(46.dp).clip(RoundedCornerShape(14.dp))
+                            Modifier.size(58.dp).clip(RoundedCornerShape(18.dp))
                                 .background(Brush.linearGradient(listOf(Accent, Color(0xFF3478B9)))),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text("KM", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Black)
+                            Text("KM", color = Ink, fontSize = 21.sp, fontWeight = FontWeight.Black)
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
-                            Text("KM PLAY", color = White, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 1.8.sp)
-                            Text("ENTERTAINMENT", color = Muted, fontSize = 7.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                            Text("KM PLAY", color = White, fontSize = 16.sp, fontWeight = FontWeight.Black, letterSpacing = 1.8.sp)
+                            Text("ENTERTAINMENT", color = Muted, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                         }
                         Spacer(Modifier.width(8.dp))
                         Row(
@@ -635,12 +631,12 @@ private fun KMPlayApp() {
                     }
 
                     Column(
-                        Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(start = 40.dp, end = 40.dp, top = 22.dp, bottom = 46.dp),
+                        Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(start = 56.dp, end = 56.dp, top = 30.dp, bottom = 58.dp),
                         verticalArrangement = Arrangement.spacedBy(22.dp)
                     ) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text("A TUA CASA DE ENTRETENIMENTO", color = Muted, fontSize = 10.sp, letterSpacing = 2.sp)
+                                Text("KM PLAY  /  ${tab}", color = Accent, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.4.sp)
                                 Text(
                                     when (tab) {
                                         "INÍCIO" -> "Descobre algo incrível."
@@ -651,8 +647,8 @@ private fun KMPlayApp() {
                                         else -> "Definições"
                                     },
                                     color = White,
-                                    fontSize = 34.sp,
-                                    fontWeight = FontWeight.ExtraBold
+                                    fontSize = 42.sp,
+                                    fontWeight = FontWeight.Black
                                 )
                             }
                             if (loading) Text("A CARREGAR", color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
@@ -660,7 +656,7 @@ private fun KMPlayApp() {
 
                         when (tab) {
                             "INÍCIO" -> {
-                                Box(Modifier.fillMaxWidth().height(340.dp).shadow(26.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp)).background(Surface2)) {
+                                Box(Modifier.fillMaxWidth().height(410.dp).shadow(30.dp, RoundedCornerShape(30.dp)).clip(RoundedCornerShape(30.dp)).background(Surface2)) {
                                     val hero = catalogs.firstOrNull { it.background.isNotBlank() } ?: catalogs.firstOrNull()
                                     val heroArtwork = hero?.background?.takeIf { it.isNotBlank() } ?: hero?.poster
                                     if (!heroArtwork.isNullOrBlank()) {
@@ -668,12 +664,12 @@ private fun KMPlayApp() {
                                     }
                                     Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Ink.copy(alpha = .98f), Ink.copy(alpha = .70f), Ink.copy(alpha = .12f), Color.Transparent))))
                                     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Ink.copy(alpha = .18f), Ink.copy(alpha = .78f)))))
-                                    Column(Modifier.align(Alignment.CenterStart).padding(start = 32.dp, top = 24.dp, bottom = 24.dp).widthIn(max = 590.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                                    Column(Modifier.align(Alignment.CenterStart).padding(start = 48.dp, top = 30.dp, bottom = 30.dp).widthIn(max = 660.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                                         Text(if (hero != null) "EM DESTAQUE  ·  KM PLAY" else "KM PLAY  ·  O TEU ENTRETENIMENTO", color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                                        Text(hero?.name ?: "Tudo o que gostas.\nNum só lugar.", color = White, fontSize = if (hero != null) 38.sp else 42.sp, fontWeight = FontWeight.Black, lineHeight = 44.sp, maxLines = 2)
+                                        Text(hero?.name ?: "Tudo o que gostas.\nNum só lugar.", color = White, fontSize = if (hero != null) 46.sp else 52.sp, fontWeight = FontWeight.Black, lineHeight = 44.sp, maxLines = 2)
                                         if (hero != null) {
                                             Text(listOfNotNull(hero.year.takeIf { it.isNotBlank() }, hero.genres.takeIf { it.isNotEmpty() }?.take(2)?.joinToString("  ·  ")).joinToString("  ·  "), color = Muted, fontSize = 12.sp, maxLines = 1)
-                                            if (hero.description.isNotBlank()) Text(hero.description, color = White.copy(alpha = .86f), fontSize = 13.sp, maxLines = 2)
+                                            if (hero.description.isNotBlank()) Text(hero.description, color = White.copy(alpha = .86f), fontSize = 15.sp, maxLines = 2)
                                         } else {
                                             Text("Filmes  ·  Séries  ·  TV em direto  ·  Música", color = Muted, fontSize = 14.sp)
                                         }
@@ -687,7 +683,7 @@ private fun KMPlayApp() {
                                 Text("ENTRA NO TEU UNIVERSO", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                     listOf("FILMES", "SÉRIES", "TV", "MÚSICA").forEach { item ->
-                                        FocusSurface(Modifier.weight(1f).height(78.dp), onClick = {
+                                        FocusSurface(Modifier.weight(1f).height(96.dp), onClick = {
                                             tab = item
                                             when (item) {
                                                 "FILMES", "SÉRIES" -> loadCatalogs(item)
@@ -705,7 +701,7 @@ private fun KMPlayApp() {
                                     Text(shelf.title.uppercase(), color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                                     LazyRow(modifier = Modifier.focusGroup(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                                         items(shelf.items.take(18), key = { "home-shelf-${shelfIndex}-${it.type}-${it.id}" }) { item ->
-                                            FocusSurface(Modifier.width(188.dp).height(282.dp), onClick = { loadStreams(item) }) {
+                                            FocusSurface(Modifier.width(210.dp).height(314.dp), onClick = { loadStreams(item) }) {
                                                 Box(Modifier.fillMaxSize()) {
                                                     AsyncImage(model = item.poster, contentDescription = item.name, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                                                     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Ink.copy(alpha = .97f)))))
@@ -818,7 +814,7 @@ private fun KMPlayApp() {
                                         Text(shelf.title.uppercase(), color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                                         LazyRow(modifier = Modifier.focusGroup(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                                             items(shelf.items, key = { "${shelf.source}-${shelf.title}-${it.type}-${it.id}" }) { item ->
-                                                FocusSurface(Modifier.width(170.dp).height(254.dp), onClick = { loadStreams(item) }) {
+                                                FocusSurface(Modifier.width(190.dp).height(282.dp), onClick = { loadStreams(item) }) {
                                                     Box(Modifier.fillMaxSize()) {
                                                         AsyncImage(model = item.poster, contentDescription = item.name, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                                                         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Ink.copy(alpha = .95f)))))
@@ -844,7 +840,7 @@ private fun KMPlayApp() {
                                         Text(category.uppercase(), color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                                         LazyRow(modifier = Modifier.focusGroup(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                                             items(titles.distinctBy { it.id }, key = { "genre-${category}-${it.type}-${it.id}" }) { item ->
-                                                FocusSurface(Modifier.width(150.dp).height(224.dp), onClick = { loadStreams(item) }) {
+                                                FocusSurface(Modifier.width(168.dp).height(250.dp), onClick = { loadStreams(item) }) {
                                                     Box(Modifier.fillMaxSize()) {
                                                         AsyncImage(model = item.poster, contentDescription = item.name, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                                                         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Ink.copy(alpha = .96f)))))
@@ -906,7 +902,7 @@ private fun KMPlayApp() {
                                     Text(group.uppercase(), color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                                     LazyRow(modifier = Modifier.focusGroup(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                         items(channels, key = { it.id }) { channel ->
-                                            FocusSurface(Modifier.width(172.dp).height(118.dp), onClick = { playTvChannel(channel) }) {
+                                            FocusSurface(Modifier.width(190.dp).height(132.dp), onClick = { playTvChannel(channel) }) {
                                                 Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                                         if (channel.logo.isNotBlank()) AsyncImage(channel.logo, contentDescription = channel.name, modifier = Modifier.size(48.dp), contentScale = ContentScale.Fit)
