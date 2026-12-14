@@ -419,7 +419,7 @@ private fun KMPlayApp() {
         playYumaAt(previousIndex)
     }
 
-    DisposableEffect(player, musicQueueIndex, musicQueue, isMusicPlayback) {
+    DisposableEffect(player, musicQueueIndex, musicQueue, isMusicPlayback, musicShuffle, musicRepeat) {
         val queueListener = object : androidx.media3.common.Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int) {
                 if (playbackState == androidx.media3.common.Player.STATE_ENDED && isMusicPlayback) {
@@ -1173,6 +1173,20 @@ private fun KMPlayApp() {
                                 }) { Text(if (musicPaused) "Retomar" else "Pausar") }
                                 Button(onClick = { playNextYuma() }, enabled = musicQueue.isNotEmpty()) { Text("Seguinte") }
                                 Button(onClick = { musicRepeat = !musicRepeat }) { Text(if (musicRepeat) "Repetir: ON" else "Repetir") }
+                            }
+                            LazyRow(modifier = Modifier.fillMaxWidth().focusGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                itemsIndexed(items = musicQueue, key = { _, track -> track.videoId }) { index, track ->
+                                    FocusSurface(
+                                        Modifier.width(190.dp).height(52.dp),
+                                        selected = index == musicQueueIndex,
+                                        onClick = { playYumaAt(index) }
+                                    ) {
+                                        Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp), verticalArrangement = Arrangement.Center) {
+                                            Text(track.title, color = White, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                            Text(track.artist, color = Muted, fontSize = 9.sp, maxLines = 1)
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
