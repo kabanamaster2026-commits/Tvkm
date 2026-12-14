@@ -8,6 +8,7 @@ package com.kmplay.tv.data
  */
 object SourceEndpoints {
     const val PLAVIO = "https://hd.plavio.site"
+    const val CINEMETA = "https://v3-cinemeta.strem.io"
     const val TV_PORTUGUESA = "https://tvs-de-portugal.fly.dev/portuguesa"
     const val TV_PORTUGUESA_LIVE = "https://tvs-de-portugal.fly.dev/tv"
     const val YUMA_INNERTUBE = "https://music.youtube.com/youtubei/v1"
