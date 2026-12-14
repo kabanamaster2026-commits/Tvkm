@@ -4,6 +4,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
 import java.net.URLEncoder
+import java.text.Normalizer
 import java.util.concurrent.TimeUnit
 
 /**
@@ -34,7 +35,9 @@ class TvPortuguesaClient {
                 val id = meta.optString("id")
                 if (id.isBlank()) continue
                 val original = meta.optString("name", "Canal").trim()
-                val normalized = original.uppercase()
+                // Remove diacríticos antes de comparar nomes (ex.: África -> AFRICA).
+                val normalized = Normalizer.normalize(original.uppercase(), Normalizer.Form.NFD)
+                    .replace(Regex("\\p{Mn}+"), "")
                     .replace("HD", "")
                     .replace(Regex("[^A-Z0-9 ]"), " ")
                     .replace(Regex("\\s+"), " ")
@@ -67,7 +70,8 @@ class TvPortuguesaClient {
                 val officialLogoFallback = logoByChannel[display]?.let { fileName ->
                     "https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/$fileName"
                 }.orEmpty()
-                val poster = meta.optString("poster").ifBlank { officialLogoFallback }
+                // Preferir o logótipo oficial conhecido; o poster do catálogo pode ser genérico.
+                val poster = officialLogoFallback.ifBlank { meta.optString("poster") }
                 val genres = meta.optJSONArray("genres")
                 val group = if (genres != null && genres.length() > 0) {
                     "${genres.optString(0)} · TV Portuguesa"
