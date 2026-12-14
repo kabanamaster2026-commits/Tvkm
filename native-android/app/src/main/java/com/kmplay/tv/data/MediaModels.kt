@@ -36,3 +36,10 @@ data class PlaylistItem(
     val kind: String = "tv",
     val headers: Map<String, String> = emptyMap()
 )
+
+data class TvChannel(
+    val id: String,
+    val name: String,
+    val logo: String = "",
+    val group: String = "TV Portuguesa"
+)
