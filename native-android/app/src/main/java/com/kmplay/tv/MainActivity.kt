@@ -137,12 +137,18 @@ private fun KMPlayApp() {
     var tab by remember { mutableStateOf("INÍCIO") }
     var addons by remember {
         mutableStateOf(
-            listOf(
-                AddonConfig("PlavioHD", prefs.getString("addon_url", SourceEndpoints.PLAVIO) ?: SourceEndpoints.PLAVIO),
-                AddonConfig("PlavioMeta", SourceEndpoints.PLAVIO_META),
-                AddonConfig("OpenSubtitles v3", SourceEndpoints.OPEN_SUBTITLES),
-                AddonConfig("Cinemeta", SourceEndpoints.CINEMETA)
-            )
+            buildList {
+                add(AddonConfig("PlavioHD", prefs.getString("addon_url", SourceEndpoints.PLAVIO) ?: SourceEndpoints.PLAVIO))
+                add(AddonConfig("PlavioMeta", SourceEndpoints.PLAVIO_META))
+                add(AddonConfig("OpenSubtitles v3", SourceEndpoints.OPEN_SUBTITLES))
+                add(AddonConfig("Cinemeta", SourceEndpoints.CINEMETA))
+                prefs.getString("installed_addons", "").orEmpty().lineSequence().forEach { line ->
+                    val parts = line.split("|", limit = 2)
+                    if (parts.size == 2 && parts[1].startsWith("http")) {
+                        add(AddonConfig(parts[0], parts[1]))
+                    }
+                }
+            }.distinctBy { it.manifestUrl }
         )
     }
     var catalogs by remember { mutableStateOf(emptyList<MediaItem>()) }
@@ -648,6 +654,22 @@ private fun KMPlayApp() {
                         Button(onClick = { prefs.edit().putString("opensubtitles_key", subtitleApiKey.trim()).apply(); error = "Chave OpenSubtitles guardada neste dispositivo." }) { Text("Guardar chave de legendas") }
                         Text("A pesquisa prioriza português e português do Brasil.", color = Muted, fontSize = 11.sp)
                         Text("FONTES DA KM PLAY", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                                Text("ADDONS INSTALADOS", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                                addons.forEach { addon ->
+                                    Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Column(Modifier.weight(1f)) {
+                                            Text(addon.name, color = White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                                            Text(addon.manifestUrl, color = Muted, fontSize = 9.sp, maxLines = 1)
+                                        }
+                                        Text("ATIVO", color = Accent, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                                Button(onClick = {
+                                    runCatching {
+                                        context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse("https://hd.plavio.site/configure")))
+                                    }.onFailure { error = "Não foi possível abrir a configuração do PlavioHD." }
+                                }) { Text("Configurar PlavioHD") }
+                                Text("Para importar addons que já tens no Nuvio ou Stremio, cola aqui o respetivo URL manifest.json e valida. A app não consegue ler automaticamente os dados privados dessas outras aplicações.", color = Muted, fontSize = 11.sp)
                                 Text("Filmes e séries · PlavioHD + PlavioMeta", color = White, fontWeight = FontWeight.Bold)
                                 Text("OpenSubtitles v3 está instalado automaticamente para legendas PT / PT-BR. Cinemeta funciona como catálogo de reserva.", color = Muted, fontSize = 11.sp)
                                 InputField(addonUrl, { addonUrl = it }, "URL do manifesto PlavioHD configurado", Modifier.fillMaxWidth())
@@ -658,7 +680,10 @@ private fun KMPlayApp() {
                                             val manifest = withContext(Dispatchers.IO) { addonClient.manifest(addonUrl) }
                                             addons = (addons.filterNot { it.manifestUrl == addonUrl } + AddonConfig(manifest.name, addonUrl))
                                                 .distinctBy { it.manifestUrl }
-                                            prefs.edit().putString("addon_url", addonUrl).apply()
+                                            prefs.edit()
+                                                .putString("addon_url", addonUrl)
+                                                .putString("installed_addons", addons.joinToString("\n") { "${it.name}|${it.manifestUrl}" })
+                                                .apply()
                                             error = "Addon validado e adicionado: ${manifest.name}"
                                         } catch (e: Exception) {
                                             error = e.message ?: "Addon inválido."
