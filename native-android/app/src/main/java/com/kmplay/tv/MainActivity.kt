@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -134,6 +135,8 @@ private fun KMPlayApp() {
     val yumaClient = remember { YumaMusicClient() }
     val prefs = remember { context.getSharedPreferences("kmplay_native", android.content.Context.MODE_PRIVATE) }
     val musicLibrary = remember { MusicLibraryStore(prefs) }
+    val musicQueueStore = remember { YumaMusicQueueStore(prefs) }
+    val tvLibrary = remember { TvChannelLibrary(prefs) }
 
     val mediaCache = remember {
         SimpleCache(
@@ -183,6 +186,10 @@ private fun KMPlayApp() {
     var providerShelves by remember { mutableStateOf(emptyList<CatalogShelf>()) }
     var selectedProvider by remember { mutableStateOf("") }
     var tvChannels by remember { mutableStateOf(emptyList<TvChannel>()) }
+    var tvQuery by remember { mutableStateOf("") }
+    var tvCategory by remember { mutableStateOf("TODOS") }
+    var tvFavorites by remember { mutableStateOf(tvLibrary.favorites()) }
+    var tvRecentIds by remember { mutableStateOf(tvLibrary.recents()) }
     var selectedMedia by remember { mutableStateOf<MediaItem?>(null) }
     var streams by remember { mutableStateOf(emptyList<StreamItem>()) }
     var playerUrl by remember { mutableStateOf<String?>(null) }
@@ -198,6 +205,9 @@ private fun KMPlayApp() {
     var genre by remember { mutableStateOf("Todos") }
     var yumaTracks by remember { mutableStateOf(emptyList<YumaTrack>()) }
     var yumaCollections by remember { mutableStateOf(emptyList<YumaBrowseItem>()) }
+    var musicQueue by remember { mutableStateOf(musicQueueStore.load().tracks) }
+    var musicQueueIndex by remember { mutableIntStateOf(musicQueueStore.load().currentIndex) }
+    var isMusicPlayback by remember { mutableStateOf(false) }
     var musicSection by remember { mutableStateOf("DESTAQUES") }
     var musicFavorites by remember { mutableStateOf(musicLibrary.tracks(MusicLibraryStore.FAVORITES)) }
     var playlistNames by remember { mutableStateOf(musicLibrary.playlistNames()) }
@@ -334,7 +344,10 @@ private fun KMPlayApp() {
         }
     }
 
-    fun playYuma(track: YumaTrack) {
+    fun playYumaAt(index: Int) {
+        val track = musicQueue.getOrNull(index) ?: return
+        musicQueueIndex = index
+        musicQueueStore.save(musicQueue, index)
         loading = true
         error = null
         scope.launch {
@@ -342,12 +355,49 @@ private fun KMPlayApp() {
                 val resolved = withContext(Dispatchers.IO) { yumaClient.resolveAudio(track.videoId) }
                 playerHeaders = emptyMap()
                 nowPlayingTitle = "${track.title} · ${track.artist}"
+                isMusicPlayback = true
                 playerUrl = resolved
             } catch (e: Exception) {
                 error = e.message ?: "Não foi possível reproduzir esta faixa."
-            } finally {
-                loading = false
-            }
+            } finally { loading = false }
+        }
+    }
+
+    fun playYuma(track: YumaTrack, queue: List<YumaTrack> = listOf(track), startIndex: Int = 0) {
+        musicQueue = queue.ifEmpty { listOf(track) }
+        val index = startIndex.coerceIn(musicQueue.indices)
+        musicQueueIndex = index
+        musicQueueStore.save(musicQueue, index)
+        playYumaAt(index)
+    }
+
+    fun playNextYuma() {
+        if (musicQueue.isNotEmpty()) playYumaAt((musicQueueIndex + 1).coerceAtMost(musicQueue.lastIndex))
+    }
+
+    fun playPreviousYuma() {
+        if (musicQueue.isNotEmpty()) playYumaAt((musicQueueIndex - 1).coerceAtLeast(0))
+    }
+
+    fun toggleTvFavorite(channel: TvChannel) {
+        tvFavorites = tvLibrary.toggleFavorite(channel.id)
+    }
+
+    fun playTvChannel(channel: TvChannel) {
+        loading = true
+        error = null
+        scope.launch {
+            try {
+                val live = withContext(Dispatchers.IO) { tvClient.resolve(channel) }
+                tvLibrary.recordRecent(channel.id)
+                tvRecentIds = tvLibrary.recents()
+                playerHeaders = live.headers
+                nowPlayingTitle = live.name
+                isMusicPlayback = false
+                playerUrl = live.url
+            } catch (e: Exception) {
+                error = e.message ?: "Não foi possível abrir o canal."
+            } finally { loading = false }
         }
     }
 
@@ -738,40 +788,47 @@ private fun KMPlayApp() {
                                         }
                                     }
                                 }
-                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    Button(onClick = { loadTvChannels() }) { Text("Atualizar canais") }
-                                    Text("TV PORTUGUESA", color = Muted, fontSize = 10.sp, modifier = Modifier.align(Alignment.CenterVertically))
+                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    InputField(tvQuery, { tvQuery = it }, "Pesquisar canais em direto", Modifier.weight(1f))
+                                    Button(onClick = { loadTvChannels() }) { Text("Atualizar") }
                                 }
-                                if (tvChannels.isEmpty() && !loading) Text("Carrega os canais para começar.", color = Muted)
-                                val groups = tvChannels.groupBy { it.group }.toList()
+                                val tvCategories = listOf("TODOS", "FAVORITOS", "RECENTES") + tvChannels.map { it.group }.distinct()
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    items(tvCategories.distinct()) { category ->
+                                        FocusSurface(Modifier.height(38.dp).widthIn(min = 88.dp), selected = tvCategory == category, onClick = { tvCategory = category }) {
+                                            Box(Modifier.fillMaxSize().padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+                                                Text(category.uppercase(), color = White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                            }
+                                        }
+                                    }
+                                }
+                                val filteredTvChannels = tvChannels.filter { channel ->
+                                    val matchesQuery = tvQuery.isBlank() || channel.name.contains(tvQuery, true)
+                                    val matchesCategory = when (tvCategory) {
+                                        "TODOS" -> true
+                                        "FAVORITOS" -> channel.id in tvFavorites
+                                        "RECENTES" -> channel.id in tvRecentIds
+                                        else -> channel.group == tvCategory
+                                    }
+                                    matchesQuery && matchesCategory
+                                }.sortedBy { channel -> tvRecentIds.indexOf(channel.id).let { if (it < 0) Int.MAX_VALUE else it } }
+                                if (tvChannels.isEmpty() && !loading) Text("Carrega os canais do addon TV Portuguesa para começar.", color = Muted)
+                                if (tvCategory == "FAVORITOS" && filteredTvChannels.isEmpty()) Text("Ainda não tens canais favoritos. Usa o coração num canal para o guardar.", color = Muted, fontSize = 12.sp)
+                                if (tvCategory == "RECENTES" && filteredTvChannels.isEmpty()) Text("Os canais que abrires aparecem aqui.", color = Muted, fontSize = 12.sp)
+                                val groups = filteredTvChannels.groupBy { it.group }.toList()
                                 groups.forEach { (group, channels) ->
                                     Text(group.uppercase(), color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                                     LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                         items(channels, key = { it.id }) { channel ->
-                                            FocusSurface(Modifier.width(150.dp).height(100.dp), onClick = {
-                                                loading = true
-                                                error = null
-                                                scope.launch {
-                                                    try {
-                                                        val resolved = withContext(Dispatchers.IO) { tvClient.resolve(channel) }
-                                                        playerHeaders = resolved.headers
-                                                        nowPlayingTitle = resolved.name
-                                                        playerUrl = resolved.url
-                                                    } catch (e: Exception) {
-                                                        error = e.message ?: "Não foi possível abrir o canal."
-                                                    } finally {
-                                                        loading = false
+                                            FocusSurface(Modifier.width(172.dp).height(118.dp), onClick = { playTvChannel(channel) }) {
+                                                Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                                        if (channel.logo.isNotBlank()) AsyncImage(channel.logo, contentDescription = channel.name, modifier = Modifier.size(48.dp), contentScale = ContentScale.Fit)
+                                                        Spacer(Modifier.weight(1f))
+                                                        Button(onClick = { toggleTvFavorite(channel) }) { Text(if (channel.id in tvFavorites) "♥" else "♡") }
                                                     }
-                                                }
-                                            }) {
-                                                Row(Modifier.fillMaxSize().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                                    if (channel.logo.isNotBlank()) {
-                                                        AsyncImage(channel.logo, contentDescription = null, modifier = Modifier.size(42.dp).clip(RoundedCornerShape(9.dp)), contentScale = ContentScale.Fit)
-                                                    }
-                                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                                        Text(channel.name, color = White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 2)
-                                                        Text("VER CANAL  ›", color = Accent, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                                                    }
+                                                    Text(channel.name, color = White, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                                    Text("VER EM DIRETO  ›", color = Accent, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                                                 }
                                             }
                                         }
@@ -892,8 +949,8 @@ private fun KMPlayApp() {
                                     )
                                 }
                                 if (musicSection != "ÁLBUNS" && musicSection != "ARTISTAS") LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                                    items(visibleMusicTracks, key = { it.videoId }) { track ->
-                                        FocusSurface(Modifier.width(184.dp).height(264.dp), onClick = { playYuma(track) }) {
+                                    itemsIndexed(visibleMusicTracks, key = { it.videoId }) { index, track ->
+                                        FocusSurface(Modifier.width(184.dp).height(264.dp), onClick = { playYuma(track, visibleMusicTracks, index) }) {
                                             Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                                 AsyncImage(
                                                     model = track.artworkUrl,
@@ -1019,8 +1076,20 @@ private fun KMPlayApp() {
                         Text("A REPRODUZIR", color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                         Text(nowPlayingTitle, color = White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     }
+                    if (isMusicPlayback) {
+                        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Ink.copy(alpha = .92f)).padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            val currentTrack = musicQueue.getOrNull(musicQueueIndex)
+                            Text("A FILA YUMA  ·  ${musicQueueIndex + 1}/${musicQueue.size}", color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Text(currentTrack?.let { "${it.title} · ${it.artist}" } ?: nowPlayingTitle, color = White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Button(onClick = { playPreviousYuma() }, enabled = musicQueueIndex > 0) { Text("Anterior") }
+                                Button(onClick = { player.pause(); player.play() }) { Text("Play") }
+                                Button(onClick = { playNextYuma() }, enabled = musicQueueIndex < musicQueue.lastIndex) { Text("Seguinte") }
+                            }
+                        }
+                    }
                     Button(
-                        onClick = { player.pause(); playerUrl = null; playerHeaders = emptyMap() },
+                        onClick = { player.pause(); playerUrl = null; playerHeaders = emptyMap(); isMusicPlayback = false },
                         modifier = Modifier.align(Alignment.TopEnd).padding(20.dp)
                     ) { Text("Fechar") }
                 }
