@@ -89,10 +89,13 @@ private fun KMPlayApp() {
         scope.launch {
             try {
                 val loaded = withContext(Dispatchers.IO) {
-                    val manifest = addonClient.manifest(addon.manifestUrl)
+                    // Cinemeta fornece os catálogos e IDs IMDb; Plavio continua a ser
+                    // a fonte prioritária de streams para cada filme/episódio.
+                    val metadataAddon = AddonConfig("Cinemeta", SourceEndpoints.CINEMETA)
+                    val manifest = addonClient.manifest(metadataAddon.manifestUrl)
                     val wanted = when (section) { "SÉRIES" -> "series"; else -> "movie" }
                     val refs = manifest.catalogs.filter { it.type == wanted }
-                    refs.flatMap { addonClient.catalog(addon, it.type, it.id) }.distinctBy { it.id }
+                    refs.flatMap { addonClient.catalog(metadataAddon, it.type, it.id) }.distinctBy { it.id }
                 }
                 catalogs = loaded
                 if (loaded.isEmpty()) error = "O addon respondeu, mas não publicou catálogos para esta secção."
