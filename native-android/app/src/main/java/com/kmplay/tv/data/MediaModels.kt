@@ -33,5 +33,6 @@ data class PlaylistItem(
     val url: String,
     val logo: String = "",
     val group: String = "",
-    val kind: String = "tv"
+    val kind: String = "tv",
+    val headers: Map<String, String> = emptyMap()
 )
