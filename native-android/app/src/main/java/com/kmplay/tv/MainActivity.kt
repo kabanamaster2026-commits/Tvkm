@@ -338,11 +338,23 @@ private fun KMPlayApp() {
         error = null
         scope.launch {
             try {
+                // PlavioMeta is a metadata provider: enrich movie details before asking stream addons.
+                val playableItem = if (item.type == "movie") {
+                    withContext(Dispatchers.IO) {
+                        addons.filter { it.enabled }.firstNotNullOfOrNull { addon ->
+                            runCatching {
+                                val manifest = addonClient.manifest(addon.manifestUrl)
+                                if ("meta" in manifest.resources) addonClient.metadata(addon, item) else null
+                            }.getOrNull()
+                        }
+                    } ?: item
+                } else item
+                selectedMedia = playableItem
                 val available = withContext(Dispatchers.IO) {
                     addons.filter { it.enabled }.flatMap { addon ->
                         runCatching {
                             val manifest = addonClient.manifest(addon.manifestUrl)
-                            if ("stream" in manifest.resources) addonClient.streams(addon, item) else emptyList()
+                            if ("stream" in manifest.resources) addonClient.streams(addon, playableItem) else emptyList()
                         }.getOrDefault(emptyList())
                     }.distinctBy { it.url }
                 }
@@ -355,14 +367,14 @@ private fun KMPlayApp() {
                         addons.filter { it.enabled }.flatMap { addon ->
                             runCatching {
                                 val manifest = addonClient.manifest(addon.manifestUrl)
-                                if ("subtitles" in manifest.resources) addonClient.subtitles(addon, item) else emptyList()
+                                if ("subtitles" in manifest.resources) addonClient.subtitles(addon, playableItem) else emptyList()
                             }.getOrDefault(emptyList())
                         }
                     }
                     subtitleUrl = first.subtitles.firstOrNull { isPortugueseSubtitle(it.lang) }?.url
                         ?: addonSubs.firstOrNull { isPortugueseSubtitle(it.lang) }?.url
                     playerHeaders = first.headers
-                    nowPlayingTitle = item.name
+                    nowPlayingTitle = playableItem.name
                     playerUrl = first.url
                     selectedMedia = null
                 }
