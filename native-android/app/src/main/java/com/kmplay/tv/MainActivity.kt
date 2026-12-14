@@ -230,6 +230,8 @@ private fun KMPlayApp() {
     var musicQueueIndex by remember { mutableIntStateOf(musicQueueStore.load().currentIndex) }
     var isMusicPlayback by remember { mutableStateOf(false) }
     var musicPaused by remember { mutableStateOf(false) }
+    var musicShuffle by remember { mutableStateOf(false) }
+    var musicRepeat by remember { mutableStateOf(false) }
     var musicSection by remember { mutableStateOf("DESTAQUES") }
     var musicFavorites by remember { mutableStateOf(musicLibrary.tracks(MusicLibraryStore.FAVORITES)) }
     var playlistNames by remember { mutableStateOf(musicLibrary.playlistNames()) }
@@ -395,20 +397,37 @@ private fun KMPlayApp() {
     }
 
     fun playNextYuma() {
-        if (musicQueue.isNotEmpty()) playYumaAt((musicQueueIndex + 1).coerceAtMost(musicQueue.lastIndex))
+        if (musicQueue.isEmpty()) return
+        val nextIndex = when {
+            musicShuffle && musicQueue.size > 1 -> (musicQueue.indices.filter { it != musicQueueIndex }).random()
+            musicQueueIndex < musicQueue.lastIndex -> musicQueueIndex + 1
+            musicRepeat -> 0
+            else -> musicQueueIndex
+        }
+        if (nextIndex != musicQueueIndex || musicRepeat || musicShuffle) playYumaAt(nextIndex)
     }
 
     fun playPreviousYuma() {
-        if (musicQueue.isNotEmpty()) playYumaAt((musicQueueIndex - 1).coerceAtLeast(0))
+        if (musicQueue.isEmpty()) return
+        if (player.currentPosition > 5_000L) {
+            player.seekTo(0)
+            return
+        }
+        val previousIndex = if (musicShuffle && musicQueue.size > 1) {
+            (musicQueue.indices.filter { it != musicQueueIndex }).random()
+        } else (musicQueueIndex - 1).coerceAtLeast(0)
+        playYumaAt(previousIndex)
     }
 
     DisposableEffect(player, musicQueueIndex, musicQueue, isMusicPlayback) {
         val queueListener = object : androidx.media3.common.Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int) {
-                if (playbackState == androidx.media3.common.Player.STATE_ENDED &&
-                    isMusicPlayback && musicQueueIndex < musicQueue.lastIndex
-                ) {
-                    playYumaAt(musicQueueIndex + 1)
+                if (playbackState == androidx.media3.common.Player.STATE_ENDED && isMusicPlayback) {
+                    when {
+                        musicRepeat -> playYumaAt(musicQueueIndex)
+                        musicShuffle && musicQueue.size > 1 -> playYumaAt((musicQueue.indices.filter { it != musicQueueIndex }).random())
+                        musicQueueIndex < musicQueue.lastIndex -> playYumaAt(musicQueueIndex + 1)
+                    }
                 }
             }
         }
@@ -1138,9 +1157,11 @@ private fun KMPlayApp() {
                         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Ink.copy(alpha = .92f)).padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             val currentTrack = musicQueue.getOrNull(musicQueueIndex)
                             Text("A FILA YUMA  ·  ${musicQueueIndex + 1}/${musicQueue.size}", color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Text(if (musicShuffle) "Reprodução aleatória ativa" else if (musicRepeat) "Repetição da faixa ativa" else "Reprodução sequencial", color = Muted, fontSize = 10.sp)
                             Text(currentTrack?.let { "${it.title} · ${it.artist}" } ?: nowPlayingTitle, color = White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Button(onClick = { playPreviousYuma() }, enabled = musicQueueIndex > 0) { Text("Anterior") }
+                                Button(onClick = { musicShuffle = !musicShuffle }) { Text(if (musicShuffle) "Aleatório: ON" else "Aleatório") }
+                                Button(onClick = { playPreviousYuma() }, enabled = musicQueue.isNotEmpty()) { Text("Anterior") }
                                 Button(onClick = {
                                     if (player.isPlaying) {
                                         player.pause()
@@ -1150,7 +1171,8 @@ private fun KMPlayApp() {
                                         musicPaused = false
                                     }
                                 }) { Text(if (musicPaused) "Retomar" else "Pausar") }
-                                Button(onClick = { playNextYuma() }, enabled = musicQueueIndex < musicQueue.lastIndex) { Text("Seguinte") }
+                                Button(onClick = { playNextYuma() }, enabled = musicQueue.isNotEmpty()) { Text("Seguinte") }
+                                Button(onClick = { musicRepeat = !musicRepeat }) { Text(if (musicRepeat) "Repetir: ON" else "Repetir") }
                             }
                         }
                     }
