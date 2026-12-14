@@ -433,27 +433,31 @@ private fun KMPlayApp() {
                         Text("KM", color = Accent, fontSize = 34.sp, fontWeight = FontWeight.Black)
                         Text("PLAY", color = White, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
                         Spacer(Modifier.width(18.dp))
-                        listOf("INÍCIO", "FILMES", "SÉRIES", "TV", "MÚSICA", "PESQUISAR", "DEFINIÇÕES").forEach { destination ->
-                            FocusSurface(
-                                modifier = Modifier.width(if (destination == "DEFINIÇÕES") 118.dp else 104.dp).height(46.dp),
-                                selected = tab == destination,
-                                onClick = {
-                                    tab = destination
-                                    error = null
-                                    when (destination) {
-                                        "FILMES", "SÉRIES" -> loadCatalogs(destination)
-                                        "TV" -> loadTvChannels()
-                                        "PESQUISAR" -> { catalogs = emptyList(); globalSearch = "" }
+                        Row(
+                            Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            listOf("INÍCIO", "FILMES", "SÉRIES", "TV", "MÚSICA", "PESQUISAR", "DEFINIÇÕES").forEach { destination ->
+                                FocusSurface(
+                                    modifier = Modifier.width(if (destination == "DEFINIÇÕES") 108.dp else 88.dp).height(44.dp),
+                                    selected = tab == destination,
+                                    onClick = {
+                                        tab = destination
+                                        error = null
+                                        when (destination) {
+                                            "FILMES", "SÉRIES" -> loadCatalogs(destination)
+                                            "TV" -> loadTvChannels()
+                                            "PESQUISAR" -> { catalogs = emptyList(); globalSearch = "" }
+                                        }
                                     }
-                                }
-                            ) {
-                                Box(Modifier.fillMaxSize().padding(horizontal = 12.dp), contentAlignment = Alignment.CenterStart) {
-                                    Text(destination, color = if (tab == destination) White else Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                ) {
+                                    Box(Modifier.fillMaxSize().padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
+                                        Text(destination, color = if (tab == destination) White else Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                    }
                                 }
                             }
                         }
-                        Spacer(Modifier.weight(1f))
-                        Text("KM PLAY", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
 
                     Column(
