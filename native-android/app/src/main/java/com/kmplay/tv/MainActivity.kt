@@ -244,8 +244,14 @@ private fun KMPlayApp() {
                     AndroidView(factory = { ctx ->
                         PlayerView(ctx).apply { this.player = player; useController = true }
                     }, modifier = Modifier.fillMaxSize())
-                    LaunchedEffect(playerUrl) {
-                        player.setMediaItem(PlayerMediaItem.fromUri(playerUrl!!))
+                    LaunchedEffect(playerUrl, playerHeaders) {
+                        val dataSourceFactory = DefaultHttpDataSource.Factory()
+                            .setDefaultRequestProperties(playerHeaders)
+                        val mediaSourceFactory = DefaultMediaSourceFactory(context)
+                            .setDataSourceFactory(dataSourceFactory)
+                        player.setMediaSource(
+                            mediaSourceFactory.createMediaSource(PlayerMediaItem.fromUri(playerUrl!!))
+                        )
                         player.prepare()
                         player.playWhenReady = true
                     }
