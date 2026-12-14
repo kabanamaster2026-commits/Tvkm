@@ -963,7 +963,7 @@ private fun KMPlayApp() {
                                     )
                                 }
                                 if (musicSection != "ÁLBUNS" && musicSection != "ARTISTAS") LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                                    itemsIndexed(visibleMusicTracks, key = { it.videoId }) { index, track ->
+                                    itemsIndexed(visibleMusicTracks, key = { track -> track.videoId }) { index, track ->
                                         FocusSurface(Modifier.width(184.dp).height(264.dp), onClick = { playYuma(track, visibleMusicTracks, index) }) {
                                             Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                                 AsyncImage(
