@@ -33,18 +33,37 @@ class TvPortuguesaClient {
                 val meta = metas.optJSONObject(index) ?: continue
                 val id = meta.optString("id")
                 if (id.isBlank()) continue
-                val original = meta.optString("name", "Canal")
-                val display = when (original) {
-                    "RTP1" -> "RTP 1"
-                    "RTP2" -> "RTP 2"
-                    "V+" -> "V+ TVI"
+                val original = meta.optString("name", "Canal").trim()
+                val normalized = original.uppercase()
+                    .replace("HD", "")
+                    .replace(Regex("[^A-Z0-9 ]"), " ")
+                    .replace(Regex("\\s+"), " ")
+                    .trim()
+                val display = when {
+                    normalized == "RTP1" -> "RTP 1"
+                    normalized == "RTP2" -> "RTP 2"
+                    normalized == "V" || normalized == "V MAIS" -> "V+ TVI"
+                    normalized.contains("CNN") && normalized.contains("PORTUGAL") -> "CNN Portugal"
+                    normalized == "CNN" -> "CNN Portugal"
+                    normalized.contains("TVI") -> when {
+                        normalized.contains("FICCAO") -> "TVI Ficção"
+                        normalized.contains("REALITY") -> "TVI Reality"
+                        normalized.contains("INTERNACIONAL") -> "TVI Internacional"
+                        else -> "TVI"
+                    }
                     else -> original
                 }
+                val officialLogoFallback = when (display) {
+                    "TVI" -> "https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/TVI.png"
+                    "CNN Portugal" -> "https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/CNN-Portugal.png"
+                    else -> ""
+                }
+                val poster = meta.optString("poster").ifBlank { officialLogoFallback }
                 val genres = meta.optJSONArray("genres")
                 val group = if (genres != null && genres.length() > 0) {
                     "${genres.optString(0)} · TV Portuguesa"
                 } else "TV Portuguesa"
-                add(TvChannel(id, display, meta.optString("poster"), group))
+                add(TvChannel(id, display, poster, group))
             }
         }
     }
