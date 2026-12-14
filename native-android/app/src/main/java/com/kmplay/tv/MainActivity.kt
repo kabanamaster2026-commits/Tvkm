@@ -135,7 +135,7 @@ private fun KMPlayApp() {
     }
     val trackSelector = remember {
         DefaultTrackSelector(context).apply {
-            setParameters(buildUponParameters().setMaxVideoSize(1920, 1080))
+            setParameters(buildUponParameters().setMaxVideoSize(1920, 1080).build())
         }
     }
     val player = remember {
