@@ -535,6 +535,8 @@ private fun KMPlayApp() {
                     playerUrl = first.url
                     selectedMedia = null
                 }
+            } catch (e: Exception) {
+                error = e.message ?: "Não foi possível obter fontes para este título."
             } finally {
                 loading = false
             }
@@ -543,7 +545,12 @@ private fun KMPlayApp() {
 
     fun loadStreams(item: MediaItem) {
         if (item.type != "series") {
-            fetchStreamsFor(item)
+            selectedMedia = item
+            streams = emptyList()
+            subtitleUrl = null
+            subtitleResults = emptyList()
+            addonSubtitleResults = emptyList()
+            error = null
             return
         }
         selectedMedia = item
@@ -565,6 +572,8 @@ private fun KMPlayApp() {
                 } else {
                     fetchStreamsFor(item)
                 }
+            } catch (e: Exception) {
+                error = e.message ?: "Não foi possível carregar os detalhes da série."
             } finally {
                 loading = false
             }
@@ -1202,9 +1211,35 @@ private fun KMPlayApp() {
                     onDismissRequest = { selectedMedia = null; streams = emptyList() },
                     title = { Text(selectedMedia?.name ?: "Escolher fonte") },
                     text = {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(
+                            modifier = Modifier.widthIn(max = 680.dp).heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
                             val item = selectedMedia
+                            if (item != null && item.poster.isNotBlank()) {
+                                AsyncImage(
+                                    model = item.background.ifBlank { item.poster },
+                                    contentDescription = item.name,
+                                    modifier = Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(12.dp)),
+                                    contentScale = ContentScale.Crop
+                                )
+                            }
+                            if (item != null) {
+                                Text(item.name, color = White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                                Text(
+                                    listOfNotNull(item.year.takeIf { it.isNotBlank() }, item.genres.takeIf { it.isNotEmpty() }?.joinToString(" · "))
+                                        .joinToString("  ·  "),
+                                    color = Accent,
+                                    fontSize = 11.sp
+                                )
+                                if (item.description.isNotBlank()) Text(item.description, color = Muted, fontSize = 12.sp)
+                            }
                             if (loading) Text("A procurar streams…")
+                            if (item != null && item.type != "series") {
+                                Button(onClick = { fetchStreamsFor(item) }, enabled = !loading) {
+                                    Text("▶  PROCURAR FONTES E REPRODUZIR")
+                                }
+                            }
                             Button(onClick = {
                                 val item = selectedMedia
                                 if (item != null) scope.launch {
