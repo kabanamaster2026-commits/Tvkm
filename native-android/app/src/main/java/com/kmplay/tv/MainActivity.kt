@@ -56,9 +56,10 @@ private fun KMPlayApp() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val addonClient = remember { StremioAddonClient() }
+    val prefs = remember { context.getSharedPreferences("kmplay_native", android.content.Context.MODE_PRIVATE) }
     val player = remember { ExoPlayer.Builder(context).build() }
     var tab by remember { mutableStateOf("INÍCIO") }
-    var addons by remember { mutableStateOf(listOf(AddonConfig("Plavio", "https://hd.plavio.site"))) }
+    var addons by remember { mutableStateOf(listOf(AddonConfig("Plavio", prefs.getString("addon_url", "https://hd.plavio.site") ?: "https://hd.plavio.site"))) }
     var selectedAddon by remember { mutableStateOf<AddonConfig?>(null) }
     var catalogs by remember { mutableStateOf(emptyList<MediaItem>()) }
     var playlist by remember { mutableStateOf(emptyList<PlaylistItem>()) }
@@ -67,9 +68,9 @@ private fun KMPlayApp() {
     var playerUrl by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    var addonUrl by remember { mutableStateOf("https://hd.plavio.site") }
-    var m3uUrl by remember { mutableStateOf("") }
-    var musicUrl by remember { mutableStateOf("") }
+    var addonUrl by remember { mutableStateOf(prefs.getString("addon_url", "https://hd.plavio.site") ?: "https://hd.plavio.site") }
+    var m3uUrl by remember { mutableStateOf(prefs.getString("m3u_url", "") ?: "") }
+    var musicUrl by remember { mutableStateOf(prefs.getString("music_url", "") ?: "") }
 
     DisposableEffect(Unit) { onDispose { player.release() } }
 
@@ -138,7 +139,7 @@ private fun KMPlayApp() {
                                 .onFocusChanged { focused = it.isFocused }
                                 .clickable {
                                     tab = item
-                                    when (item) { "FILMES", "SÉRIES" -> loadCatalogs(item); "TV" -> if (m3uUrl.isNotBlank()) loadM3u(m3uUrl, "TV"); "MÚSICA" -> if (m3uUrl.isNotBlank()) loadM3u(m3uUrl, "MÚSICA") }
+                                    when (item) { "FILMES", "SÉRIES" -> loadCatalogs(item); "TV" -> if (m3uUrl.isNotBlank()) loadM3u(m3uUrl, "TV"); "MÚSICA" -> if ((musicUrl.ifBlank { m3uUrl }).isNotBlank()) loadM3u(musicUrl.ifBlank { m3uUrl }, "MÚSICA") }
                                 }.focusable().padding(horizontal = 12.dp, vertical = 14.dp)
                         ) { Text(item, color = if (tab == item) White else Muted, fontWeight = FontWeight.SemiBold) }
                     }
@@ -164,7 +165,7 @@ private fun KMPlayApp() {
                         "FILMES", "SÉRIES", "TV", "MÚSICA" -> {
                             if (tab == "TV" || tab == "MÚSICA") {
                                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    Button(onClick = { if (m3uUrl.isNotBlank()) loadM3u(m3uUrl, if(tab=="TV") "TV" else "MÚSICA") else error = "Configura primeiro a URL M3U em Addons." }) { Text("Carregar lista M3U") }
+                                    Button(onClick = { if ((if (tab == "TV") m3uUrl else musicUrl.ifBlank { m3uUrl }).isNotBlank()) loadM3u(if (tab == "TV") m3uUrl else musicUrl.ifBlank { m3uUrl }, if(tab=="TV") "TV" else "MÚSICA") else error = "Configura primeiro a URL M3U em Addons." }) { Text("Carregar lista M3U") }
                                     Button(onClick = { tab = "ADDONS" }) { Text("Configurar fontes") }
                                 }
                                 Spacer(Modifier.height(14.dp))
@@ -197,6 +198,7 @@ private fun KMPlayApp() {
                                         try {
                                             val manifest = withContext(Dispatchers.IO) { addonClient.manifest(addonUrl) }
                                             addons = (addons.filterNot { it.name == manifest.name } + AddonConfig(manifest.name, addonUrl))
+                                            prefs.edit().putString("addon_url", addonUrl).apply()
                                             error = "Ligado: ${manifest.name} · ${manifest.resources.joinToString()}"
                                         } catch (e: Exception) { error = e.message ?: "Addon inválido" }
                                         finally { loading = false }
@@ -205,8 +207,11 @@ private fun KMPlayApp() {
                                 Spacer(Modifier.height(8.dp))
                                 Text("Lista M3U de TV / Rádio / Música", color = White, fontWeight = FontWeight.Bold)
                                 BasicTextField(value = m3uUrl, onValueChange = { m3uUrl = it }, singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(color = White, fontSize = 16.sp), modifier = Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(10.dp)).padding(14.dp))
+                                Spacer(Modifier.height(8.dp))
+                                Text("Lista M3U de música / rádio (opcional)", color = White, fontWeight = FontWeight.Bold)
+                                BasicTextField(value = musicUrl, onValueChange = { musicUrl = it }, singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(color = White, fontSize = 16.sp), modifier = Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(10.dp)).padding(14.dp))
                                 Text("As listas são carregadas diretamente do endereço indicado; não é necessário servidor KM Play.", color = Muted, fontSize = 13.sp)
-                                Button(onClick = { error = "Configuração guardada nesta sessão. O armazenamento permanente será acrescentado na próxima etapa." }) { Text("Guardar fontes") }
+                                Button(onClick = { prefs.edit().putString("addon_url", addonUrl).putString("m3u_url", m3uUrl).putString("music_url", musicUrl).apply(); error = "Fontes guardadas neste dispositivo." }) { Text("Guardar fontes") }
                                 Spacer(Modifier.height(10.dp))
                                 addons.forEach { Text("• ${it.name} — ${it.manifestUrl}", color = Muted, fontSize = 12.sp) }
                             }
