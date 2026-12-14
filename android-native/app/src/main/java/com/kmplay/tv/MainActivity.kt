@@ -213,7 +213,7 @@ private fun MainBrowser(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(Accent),
                     contentAlignment = Alignment.Center) {
-                    Text("K", color = Color.White, fontWeight = FontWeight.Black, fontSize = 24.sp)
+                    Text("KM", color = Color.White, fontWeight = FontWeight.Black, fontSize = 16.sp, letterSpacing = (-1).sp)
                 }
                 Spacer(Modifier.width(10.dp))
                 Column {
