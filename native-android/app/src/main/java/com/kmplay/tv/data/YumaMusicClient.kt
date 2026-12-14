@@ -16,6 +16,8 @@ data class YumaTrack(
     val artworkUrl: String
 )
 
+data class YumaBrowseItem(val browseId: String, val title: String, val subtitle: String, val artworkUrl: String)
+
 class YumaMusicClient {
     private val http = OkHttpClient.Builder()
         .connectTimeout(12, TimeUnit.SECONDS)
@@ -101,6 +103,42 @@ class YumaMusicClient {
         }
         walk(response)
         return tracks
+    }
+
+    fun searchCollections(query: String, kind: String): List<YumaBrowseItem> {
+        require(kind == "album" || kind == "artist") { "Tipo de pesquisa inválido." }
+        val params = if (kind == "album") "EgWKAQIYAWoKEAkQChAFEAMQBA%3D%3D" else "EgWKAQIgAWoKEAkQChAFEAMQBA%3D%3D"
+        val payload = JSONObject().put("query", query).put("params", params)
+            .put("context", context("WEB_REMIX", "1.20241202.01.00"))
+        val response = post("search", payload)
+        val results = mutableListOf<YumaBrowseItem>()
+        val seen = mutableSetOf<String>()
+        fun runsText(value: JSONObject?): String {
+            val runs = value?.optJSONArray("runs") ?: return value?.optString("simpleText").orEmpty()
+            return (0 until runs.length()).mapNotNull { runs.optJSONObject(it)?.optString("text") }.joinToString("").trim()
+        }
+        fun walk(value: Any?) {
+            if (results.size >= 30 || value == null) return
+            when (value) {
+                is JSONArray -> for (i in 0 until value.length()) walk(value.opt(i))
+                is JSONObject -> {
+                    val renderer = value.optJSONObject("musicTwoRowItemRenderer")
+                    if (renderer != null) {
+                        val title = runsText(renderer.optJSONObject("title"))
+                        val subtitle = runsText(renderer.optJSONObject("subtitle"))
+                        val browseId = renderer.optJSONObject("navigationEndpoint")?.optJSONObject("browseEndpoint")?.optString("browseId").orEmpty()
+                        val thumbs = renderer.optJSONObject("thumbnailRenderer")?.optJSONObject("musicThumbnailRenderer")?.optJSONObject("thumbnail")?.optJSONArray("thumbnails")
+                        val artwork = thumbs?.optJSONObject((thumbs.length() - 1).coerceAtLeast(0))?.optString("url").orEmpty()
+                            .replace(Regex("=w\\d+-h\\d+"), "=w600-h600")
+                        if (browseId.isNotBlank() && title.isNotBlank() && seen.add(browseId)) results += YumaBrowseItem(browseId, title, subtitle, artwork)
+                    }
+                    val keys = value.keys()
+                    while (keys.hasNext()) walk(value.opt(keys.next()))
+                }
+            }
+        }
+        walk(response)
+        return results
     }
 
     /**
