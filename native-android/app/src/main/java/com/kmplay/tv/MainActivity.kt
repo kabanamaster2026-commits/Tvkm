@@ -133,6 +133,7 @@ private fun KMPlayApp() {
     val tvClient = remember { TvPortuguesaClient() }
     val yumaClient = remember { YumaMusicClient() }
     val prefs = remember { context.getSharedPreferences("kmplay_native", android.content.Context.MODE_PRIVATE) }
+    val musicLibrary = remember { MusicLibraryStore(prefs) }
 
     val mediaCache = remember {
         SimpleCache(
@@ -196,6 +197,12 @@ private fun KMPlayApp() {
     var globalSearch by remember { mutableStateOf("") }
     var genre by remember { mutableStateOf("Todos") }
     var yumaTracks by remember { mutableStateOf(emptyList<YumaTrack>()) }
+    var musicSection by remember { mutableStateOf("DESTAQUES") }
+    var musicFavorites by remember { mutableStateOf(musicLibrary.tracks(MusicLibraryStore.FAVORITES)) }
+    var playlistNames by remember { mutableStateOf(musicLibrary.playlistNames()) }
+    var selectedPlaylistName by remember { mutableStateOf(playlistNames.firstOrNull() ?: "A minha playlist") }
+    var playlistTracks by remember { mutableStateOf(musicLibrary.tracks(MusicLibraryStore.playlistKey(selectedPlaylistName))) }
+    var newPlaylistName by remember { mutableStateOf("") }
     var subtitleApiKey by remember { mutableStateOf(prefs.getString("opensubtitles_key", "") ?: "") }
     var subtitleResults by remember { mutableStateOf(emptyList<OpenSubtitle>()) }
     var addonSubtitleResults by remember { mutableStateOf(emptyList<SubtitleItem>()) }
@@ -327,6 +334,34 @@ private fun KMPlayApp() {
                 loading = false
             }
         }
+    }
+
+    fun toggleMusicFavorite(track: YumaTrack) {
+        val updated = if (musicFavorites.any { it.videoId == track.videoId }) {
+            musicFavorites.filterNot { it.videoId == track.videoId }
+        } else musicFavorites + track
+        musicFavorites = updated
+        musicLibrary.saveTracks(MusicLibraryStore.FAVORITES, updated)
+    }
+
+    fun addMusicToPlaylist(track: YumaTrack) {
+        val updated = (playlistTracks + track).distinctBy { it.videoId }
+        playlistTracks = updated
+        musicLibrary.saveTracks(MusicLibraryStore.playlistKey(selectedPlaylistName), updated)
+    }
+
+    fun selectMusicPlaylist(name: String) {
+        selectedPlaylistName = name
+        playlistTracks = musicLibrary.tracks(MusicLibraryStore.playlistKey(name))
+    }
+
+    fun createMusicPlaylist() {
+        val name = newPlaylistName.trim()
+        if (name.isBlank()) return
+        playlistNames = musicLibrary.createPlaylist(name)
+        selectMusicPlaylist(name)
+        newPlaylistName = ""
+        musicSection = "PLAYLISTS"
     }
 
     fun fetchStreamsFor(item: MediaItem) {
@@ -751,24 +786,81 @@ private fun KMPlayApp() {
                             }
 
                             "MÚSICA" -> {
+                                Text("A TUA MÚSICA", color = Accent, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    InputField(musicSearch, { musicSearch = it }, "Pesquisar músicas ou artistas", Modifier.weight(1f))
-                                    Button(onClick = { searchYuma() }) { Text("Pesquisar") }
+                                    InputField(musicSearch, { musicSearch = it }, "Pesquisar canções e artistas no Yuma", Modifier.weight(1f))
+                                    Button(onClick = { musicSection = "CANÇÕES"; searchYuma() }) { Text("Pesquisar") }
                                 }
-                                Text("YUMA MUSIC", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                                if (yumaTracks.isEmpty() && !loading) Text("Pesquisa uma música, um artista ou um álbum.", color = Muted)
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    items(listOf("DESTAQUES", "CANÇÕES", "FAVORITOS", "PLAYLISTS")) { section ->
+                                        FocusSurface(Modifier.height(40.dp).widthIn(min = 96.dp), selected = musicSection == section, onClick = {
+                                            musicSection = section
+                                            if (section == "FAVORITOS") musicFavorites = musicLibrary.tracks(MusicLibraryStore.FAVORITES)
+                                            if (section == "PLAYLISTS") selectMusicPlaylist(selectedPlaylistName)
+                                        }) {
+                                            Box(Modifier.fillMaxSize().padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+                                                Text(section, color = White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                            }
+                                        }
+                                    }
+                                }
+                                if (musicSection == "PLAYLISTS") {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        InputField(newPlaylistName, { newPlaylistName = it }, "Nome da nova playlist", Modifier.weight(1f))
+                                        Button(onClick = { createMusicPlaylist() }) { Text("Criar") }
+                                    }
+                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        items(playlistNames) { name ->
+                                            FocusSurface(Modifier.height(38.dp).widthIn(min = 100.dp), selected = selectedPlaylistName == name, onClick = { selectMusicPlaylist(name) }) {
+                                                Box(Modifier.fillMaxSize().padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+                                                    Text(name, color = White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                val visibleMusicTracks = when (musicSection) {
+                                    "FAVORITOS" -> musicFavorites
+                                    "PLAYLISTS" -> playlistTracks
+                                    else -> yumaTracks
+                                }
+                                Text(
+                                    when (musicSection) {
+                                        "FAVORITOS" -> "AS TUAS CANÇÕES FAVORITAS"
+                                        "PLAYLISTS" -> selectedPlaylistName.uppercase()
+                                        "CANÇÕES" -> "RESULTADOS · CANÇÕES"
+                                        else -> "DESTAQUES E DESCOBERTA"
+                                    },
+                                    color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp
+                                )
+                                if (visibleMusicTracks.isEmpty() && !loading) {
+                                    Text(
+                                        when (musicSection) {
+                                            "FAVORITOS" -> "Ainda não guardaste músicas favoritas. Pesquisa e toca no coração para guardar."
+                                            "PLAYLISTS" -> "Esta playlist está vazia. Pesquisa músicas e adiciona-as à tua lista."
+                                            else -> "Pesquisa uma canção ou artista para começar a ouvir."
+                                        },
+                                        color = Muted, fontSize = 12.sp
+                                    )
+                                }
                                 LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                                    items(yumaTracks, key = { it.videoId }) { track ->
-                                        FocusSurface(Modifier.width(156.dp).height(218.dp), onClick = { playYuma(track) }) {
-                                            Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                    items(visibleMusicTracks, key = { it.videoId }) { track ->
+                                        FocusSurface(Modifier.width(184.dp).height(264.dp), onClick = { playYuma(track) }) {
+                                            Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                                 AsyncImage(
                                                     model = track.artworkUrl,
                                                     contentDescription = track.title,
-                                                    modifier = Modifier.fillMaxWidth().height(132.dp).clip(RoundedCornerShape(10.dp)),
+                                                    modifier = Modifier.fillMaxWidth().height(132.dp).clip(RoundedCornerShape(12.dp)),
                                                     contentScale = ContentScale.Crop
                                                 )
                                                 Text(track.title, color = White, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 2)
                                                 Text(track.artist, color = Muted, fontSize = 10.sp, maxLines = 1)
+                                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                    Button(onClick = { toggleMusicFavorite(track) }, modifier = Modifier.weight(1f)) {
+                                                        Text(if (musicFavorites.any { it.videoId == track.videoId }) "♥" else "♡")
+                                                    }
+                                                    Button(onClick = { addMusicToPlaylist(track) }, modifier = Modifier.weight(1f)) { Text("+ Lista") }
+                                                }
                                             }
                                         }
                                     }
