@@ -6,6 +6,7 @@
 
     <application
         android:allowBackup="false"
+        android:icon="@drawable/ic_launcher"
         android:label="KM Play"
         android:supportsRtl="true"
         android:theme="@style/Theme.KMPlay"
