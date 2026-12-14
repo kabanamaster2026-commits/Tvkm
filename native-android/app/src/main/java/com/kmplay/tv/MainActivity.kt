@@ -571,7 +571,7 @@ private fun KMPlayApp() {
                         horizontalArrangement = Arrangement.spacedBy(18.dp)
                     ) {
                         Box(
-                            .size(46.dp).clip(RoundedCornerShape(14.dp))
+                            Modifier.size(46.dp).clip(RoundedCornerShape(14.dp))
                                 .background(Brush.linearGradient(listOf(Accent, Color(0xFF3478B9)))),
                             contentAlignment = Alignment.Center
                         ) {
@@ -906,7 +906,7 @@ private fun KMPlayApp() {
                                     Text("RESULTADOS", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                     LazyRow(modifier = Modifier.focusGroup(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                                         items(catalogs, key = { it.id }) { item ->
-                                            FocusSurface(.width(176.dp).height(264.dp), onClick = { loadStreams(item) }) {
+                                            FocusSurface(Modifier.width(176.dp).height(264.dp), onClick = { loadStreams(item) }) {
                                                 Column(Modifier.fillMaxSize()) {
                                                     AsyncImage(item.poster, item.name, Modifier.fillMaxWidth().weight(1f), contentScale = ContentScale.Crop)
                                                     Text(item.name, color = White, fontSize = 12.sp, modifier = Modifier.padding(8.dp), maxLines = 2)
@@ -1010,7 +1010,7 @@ private fun KMPlayApp() {
                                 }
                                 if (musicSection != "ÁLBUNS" && musicSection != "ARTISTAS") LazyRow(modifier = Modifier.focusGroup(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                                     itemsIndexed(visibleMusicTracks, key = { _, track -> track.videoId }) { index, track ->
-                                        FocusSurface(.width(202.dp).height(284.dp), onClick = { playYuma(track, visibleMusicTracks, index) }) {
+                                        FocusSurface(Modifier.width(202.dp).height(284.dp), onClick = { playYuma(track, visibleMusicTracks, index) }) {
                                             Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                                 AsyncImage(
                                                     model = track.artworkUrl,
