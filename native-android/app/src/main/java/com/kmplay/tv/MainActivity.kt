@@ -137,10 +137,10 @@ private fun KMPlayApp() {
     var addons by remember {
         mutableStateOf(
             listOf(
-                AddonConfig(
-                    "Plavio",
-                    prefs.getString("addon_url", SourceEndpoints.PLAVIO) ?: SourceEndpoints.PLAVIO
-                )
+                AddonConfig("PlavioHD", prefs.getString("addon_url", SourceEndpoints.PLAVIO) ?: SourceEndpoints.PLAVIO),
+                AddonConfig("PlavioMeta", SourceEndpoints.PLAVIO_META),
+                AddonConfig("OpenSubtitles v3", SourceEndpoints.OPEN_SUBTITLES),
+                AddonConfig("Cinemeta", SourceEndpoints.CINEMETA)
             )
         )
     }
@@ -162,6 +162,7 @@ private fun KMPlayApp() {
     var yumaTracks by remember { mutableStateOf(emptyList<YumaTrack>()) }
     var subtitleApiKey by remember { mutableStateOf(prefs.getString("opensubtitles_key", "") ?: "") }
     var subtitleResults by remember { mutableStateOf(emptyList<OpenSubtitle>()) }
+    var addonSubtitleResults by remember { mutableStateOf(emptyList<SubtitleItem>()) }
     var subtitleUrl by remember { mutableStateOf<String?>(null) }
     val subtitlesClient = remember { OpenSubtitlesClient() }
 
@@ -179,15 +180,19 @@ private fun KMPlayApp() {
         scope.launch {
             try {
                 val loaded = withContext(Dispatchers.IO) {
-                    val metadataAddon = AddonConfig("Cinemeta", SourceEndpoints.CINEMETA)
-                    val manifest = addonClient.manifest(metadataAddon.manifestUrl)
                     val wanted = if (section == "SÉRIES") "series" else "movie"
-                    manifest.catalogs.filter { it.type == wanted }
-                        .flatMap { ref ->
-                            val extras = if (selectedGenre.isBlank()) emptyMap() else mapOf("genre" to selectedGenre)
-                            addonClient.catalog(metadataAddon, ref.type, ref.id, extras)
-                        }
-                        .distinctBy { it.id }
+                    addons.filter { it.enabled }.flatMap { addon ->
+                        runCatching {
+                            val manifest = addonClient.manifest(addon.manifestUrl)
+                            if ("catalog" !in manifest.resources) emptyList()
+                            else manifest.catalogs.filter { it.type == wanted }.flatMap { ref ->
+                                val extras = if (selectedGenre.isNotBlank() && "genre" in ref.extra) {
+                                    mapOf("genre" to selectedGenre)
+                                } else emptyMap()
+                                addonClient.catalog(addon, ref.type, ref.id, extras)
+                            }
+                        }.getOrDefault(emptyList())
+                    }.distinctBy { "${it.type}:${it.id}" }
                 }
                 catalogs = loaded
                 if (loaded.isEmpty()) error = "Não foi possível obter este catálogo."
@@ -241,10 +246,16 @@ private fun KMPlayApp() {
         scope.launch {
             try {
                 val found = withContext(Dispatchers.IO) {
-                    val metadata = AddonConfig("Cinemeta", SourceEndpoints.CINEMETA)
-                    listOf("movie", "series").flatMap { type ->
-                        addonClient.catalog(metadata, type, "top", mapOf("search" to query.trim()))
-                    }.distinctBy { it.id }
+                    addons.filter { it.enabled }.flatMap { addon ->
+                        runCatching {
+                            val manifest = addonClient.manifest(addon.manifestUrl)
+                            if ("catalog" !in manifest.resources) emptyList()
+                            else manifest.catalogs.filter { it.extra.any { extra -> extra.equals("search", true) } }
+                                .flatMap { ref ->
+                                    addonClient.catalog(addon, ref.type, ref.id, mapOf("search" to query.trim()))
+                                }
+                        }.getOrDefault(emptyList())
+                    }.distinctBy { "${it.type}:${it.id}" }
                 }
                 catalogs = found
                 if (found.isEmpty()) error = "Não foram encontrados resultados."
@@ -271,10 +282,11 @@ private fun KMPlayApp() {
         }
     }
 
-    fun loadStreams(item: MediaItem) {
+    fun fetchStreamsFor(item: MediaItem) {
         selectedMedia = item
         subtitleUrl = null
         subtitleResults = emptyList()
+        addonSubtitleResults = emptyList()
         streams = emptyList()
         loading = true
         error = null
@@ -282,15 +294,55 @@ private fun KMPlayApp() {
             try {
                 streams = withContext(Dispatchers.IO) {
                     addons.filter { it.enabled }.flatMap { addon ->
-                        runCatching { addonClient.streams(addon, item) }.getOrDefault(emptyList())
-                    }
+                        runCatching {
+                            val manifest = addonClient.manifest(addon.manifestUrl)
+                            if ("stream" in manifest.resources) addonClient.streams(addon, item) else emptyList()
+                        }.getOrDefault(emptyList())
+                    }.distinctBy { it.url }
                 }
-                if (streams.isEmpty()) error = "O Plavio não devolveu streams para este título."
+                if (streams.isEmpty()) error = "Nenhuma fonte compatível até 1080p foi devolvida pelos addons instalados."
             } finally {
                 loading = false
             }
         }
     }
+
+    fun loadStreams(item: MediaItem) {
+        if (item.type != "series") {
+            fetchStreamsFor(item)
+            return
+        }
+        selectedMedia = item
+        streams = emptyList()
+        loading = true
+        error = null
+        scope.launch {
+            try {
+                val enriched = withContext(Dispatchers.IO) {
+                    addons.filter { it.enabled }.firstNotNullOfOrNull { addon ->
+                        runCatching {
+                            val manifest = addonClient.manifest(addon.manifestUrl)
+                            if ("meta" in manifest.resources) addonClient.metadata(addon, item) else null
+                        }.getOrNull()?.takeIf { it.videos.isNotEmpty() }
+                    }
+                }
+                if (enriched != null) {
+                    selectedMedia = enriched
+                } else {
+                    fetchStreamsFor(item)
+                }
+            } finally {
+                loading = false
+            }
+        }
+    }
+
+    fun loadEpisodeStreams(series: MediaItem, episode: MediaVideo) {
+        val label = "T${episode.season.toString().padStart(2, '0')} · E${episode.episode.toString().padStart(2, '0')}  ${episode.title}"
+        fetchStreamsFor(series.copy(id = episode.id, name = label, videos = emptyList()))
+    }
+
+    LaunchedEffect(Unit) { loadCatalogs("FILMES") }
 
     MaterialTheme(colorScheme = darkColorScheme(primary = Accent, background = Ink, surface = Surface, onSurface = White)) {
         Box(Modifier.fillMaxSize().background(Ink)) {
@@ -386,6 +438,23 @@ private fun KMPlayApp() {
                                         }
                                     }
                                 }
+                                if (catalogs.isNotEmpty()) {
+                                    Text("FILMES PARA DESCOBRIR", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                        items(catalogs.take(16), key = { "home-${it.type}-${it.id}" }) { item ->
+                                            FocusSurface(Modifier.width(156.dp).height(238.dp), onClick = { loadStreams(item) }) {
+                                                Box(Modifier.fillMaxSize()) {
+                                                    AsyncImage(model = item.poster, contentDescription = item.name, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                                                    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Ink.copy(alpha = .96f)))))
+                                                    Column(Modifier.align(Alignment.BottomStart).padding(12.dp)) {
+                                                        Text(item.name, color = White, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 2)
+                                                        Text(item.year, color = Muted, fontSize = 10.sp)
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
                             }
 
                             "FILMES", "SÉRIES" -> {
@@ -423,7 +492,7 @@ private fun KMPlayApp() {
                                     Text(if (tab == "FILMES") "EM DESTAQUE" else "PARA VER A SEGUIR", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                                     LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                                         items(catalogs, key = { it.id }) { item ->
-                                            FocusSurface(Modifier.width(142.dp).height(222.dp), onClick = { loadStreams(item) }) {
+                                            FocusSurface(Modifier.width(158.dp).height(242.dp), onClick = { loadStreams(item) }) {
                                                 Box(Modifier.fillMaxSize()) {
                                                     AsyncImage(model = item.poster, contentDescription = item.name, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                                                     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Ink.copy(alpha = .95f)))))
@@ -566,9 +635,10 @@ private fun KMPlayApp() {
                                         loading = true
                                         try {
                                             val manifest = withContext(Dispatchers.IO) { addonClient.manifest(addonUrl) }
-                                            addons = listOf(AddonConfig(manifest.name, addonUrl))
+                                            addons = (addons.filterNot { it.manifestUrl == addonUrl } + AddonConfig(manifest.name, addonUrl))
+                                                .distinctBy { it.manifestUrl }
                                             prefs.edit().putString("addon_url", addonUrl).apply()
-                                            error = "Fonte ligada: ${manifest.name}"
+                                            error = "Addon validado e adicionado: ${manifest.name}"
                                         } catch (e: Exception) {
                                             error = e.message ?: "Addon inválido."
                                         } finally {
@@ -654,13 +724,35 @@ private fun KMPlayApp() {
                                 val item = selectedMedia
                                 if (item != null) scope.launch {
                                     try {
+                                        addonSubtitleResults = withContext(Dispatchers.IO) {
+                                            addons.filter { it.enabled }.flatMap { addon ->
+                                                runCatching {
+                                                    val manifest = addonClient.manifest(addon.manifestUrl)
+                                                    if ("subtitles" in manifest.resources) addonClient.subtitles(addon, item) else emptyList()
+                                                }.getOrDefault(emptyList())
+                                            }.distinctBy { it.url }
+                                        }
+                                        if (addonSubtitleResults.isEmpty()) error = "O OpenSubtitles não encontrou legendas para este título."
+                                    } catch (e: Exception) { error = e.message ?: "Falha ao procurar legendas nos addons." }
+                                }
+                            }) { Text("Procurar legendas · OpenSubtitles") }
+                            addonSubtitleResults.forEach { subtitle ->
+                                Button(onClick = {
+                                    subtitleUrl = subtitle.url
+                                    error = "Legenda selecionada: ${subtitle.lang}"
+                                }) { Text("${subtitle.lang.uppercase()} · ${subtitle.label}") }
+                            }
+                            Button(onClick = {
+                                val item = selectedMedia
+                                if (item != null && subtitleApiKey.isNotBlank()) scope.launch {
+                                    try {
                                         subtitleResults = withContext(Dispatchers.IO) {
                                             subtitlesClient.search(subtitleApiKey, item.id, item.name)
                                         }
-                                        if (subtitleResults.isEmpty()) error = "Não foram encontradas legendas em português."
-                                    } catch (e: Exception) { error = e.message ?: "Falha na pesquisa OpenSubtitles." }
+                                        if (subtitleResults.isEmpty()) error = "Não foram encontradas legendas adicionais."
+                                    } catch (e: Exception) { error = e.message ?: "Falha na pesquisa OpenSubtitles API." }
                                 }
-                            }, enabled = subtitleApiKey.isNotBlank()) { Text("Procurar legendas PT no OpenSubtitles") }
+                            }, enabled = subtitleApiKey.isNotBlank()) { Text("Pesquisa API OpenSubtitles (opcional)") }
                             subtitleResults.forEach { subtitle ->
                                 Button(onClick = {
                                     scope.launch {
@@ -673,13 +765,22 @@ private fun KMPlayApp() {
                                     }
                                 }) { Text("PT · ${subtitle.release.ifBlank { "Legenda" }}") }
                             }
+                            if (item != null && item.type == "series" && item.videos.isNotEmpty()) {
+                                Text("ESCOLHE A TEMPORADA E O EPISÓDIO", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                item.videos.sortedWith(compareBy<MediaVideo> { it.season }.thenBy { it.episode }).forEach { episode ->
+                                    Button(onClick = { loadEpisodeStreams(item, episode) }) {
+                                        Text("T${episode.season.toString().padStart(2, '0')} E${episode.episode.toString().padStart(2, '0')}  ·  ${episode.title}")
+                                    }
+                                }
+                            }
                             streams.forEach { stream ->
                                 Button(onClick = {
                                     nowPlayingTitle = selectedMedia?.name ?: stream.title
-                                    playerHeaders = emptyMap()
+                                    playerHeaders = stream.headers
+                                    subtitleUrl = stream.subtitles.firstOrNull { it.lang.startsWith("pt", true) }?.url
                                     playerUrl = stream.url
                                     selectedMedia = null
-                                }) { Text("▶  PLAY  ·  ${stream.title.ifBlank { stream.name }}") }
+                                }) { Text("▶  PLAY  ·  ${stream.name}  ·  ${stream.title}") }
                             }
                             error?.let { Text(it, color = Color.Red) }
                         }
