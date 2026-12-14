@@ -143,7 +143,10 @@ class StremioAddonClient {
                     title = video.optString("title", video.optString("name", "Episódio")),
                     season = video.optInt("season", 0),
                     episode = video.optInt("episode", 0),
-                    overview = video.optString("overview", video.optString("description"))
+                    overview = video.optString("overview", video.optString("description")),
+                    thumbnail = video.optString("thumbnail", video.optString("poster")),
+                    released = video.optString("released"),
+                    runtime = video.optString("runtime")
                 ))
             }
         }
