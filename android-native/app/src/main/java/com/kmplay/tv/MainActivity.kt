@@ -44,7 +44,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
+import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import coil3.compose.AsyncImage
@@ -64,7 +66,7 @@ private val SoftWhite = Color(0xFFB8B8B8)
 private val DimWhite = Color(0xFF686868)
 
 private data class TvChannel(val id: String, val name: String, val logo: String)
-private data class TvStream(val url: String, val mimeType: String?)
+private data class TvStream(val url: String, val mimeType: String?, val headers: Map<String, String>)
 
 class MainActivity : ComponentActivity() {
     @Suppress("DEPRECATION")
@@ -133,7 +135,12 @@ private fun KmTvApp(context: Context) {
             val item = MediaItem.Builder().setUri(stream.url).apply {
                 stream.mimeType?.let { setMimeType(it) }
             }.build()
-            player.setMediaItem(item)
+            val httpFactory = DefaultHttpDataSource.Factory()
+                .setUserAgent("Stremio/4.4 (Android)")
+                .setAllowCrossProtocolRedirects(true)
+                .setDefaultRequestProperties(stream.headers)
+            val mediaSource = DefaultMediaSourceFactory(httpFactory).createMediaSource(item)
+            player.setMediaSource(mediaSource)
             player.prepare()
             player.playWhenReady = true
         } catch (e: Exception) {
@@ -325,57 +332,106 @@ private fun OledChannelCard(channel: TvChannel, onClick: () -> Unit) {
     }
 }
 
-private suspend fun fetchChannels(): List<TvChannel> = withContext(Dispatchers.IO) {
-    val connection = (URL("https://tvs-de-portugal.fly.dev/tv/catalog/tv-pt.json").openConnection() as HttpURLConnection).apply {
-        connectTimeout = 12000
-        readTimeout = 15000
+private const val ADDON_BASE = "https://tvs-de-portugal.fly.dev/tv"
+
+private fun getJson(url: String): JSONObject {
+    val connection = (URL(url).openConnection() as HttpURLConnection).apply {
+        connectTimeout = 15000
+        readTimeout = 20000
         requestMethod = "GET"
         setRequestProperty("Accept", "application/json")
+        setRequestProperty("User-Agent", "KM-TV/1.0 (Android)")
     }
     try {
-        if (connection.responseCode !in 200..299) error("A fonte de canais respondeu com erro HTTP " + connection.responseCode + ".")
-        val json = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
-        val metas = json.optJSONArray("metas") ?: return@withContext emptyList()
-        buildList {
-            for (index in 0 until metas.length()) {
-                val item = metas.optJSONObject(index) ?: continue
-                val id = item.optString("id").takeIf { it.isNotBlank() } ?: continue
-                val name = item.optString("name").takeIf { it.isNotBlank() } ?: id
-                val logo = item.optString("poster").ifBlank { item.optString("logo") }
-                add(TvChannel(id, name, logo))
-            }
-        }.distinctBy { it.id }
+        val status = connection.responseCode
+        if (status !in 200..299) {
+            val detail = connection.errorStream?.bufferedReader()?.use { it.readText() }?.take(180)
+            error("HTTP $status em $url" + (detail?.let { ": $it" } ?: ""))
+        }
+        val body = connection.inputStream.bufferedReader().use { it.readText() }
+        return JSONObject(body)
     } finally {
         connection.disconnect()
     }
 }
 
-private suspend fun resolveStream(channelId: String): TvStream = withContext(Dispatchers.IO) {
-    val endpoint = "https://tvs-de-portugal.fly.dev/tv/stream/tv/" + Uri.encode(channelId) + ".json"
-    val connection = (URL(endpoint).openConnection() as HttpURLConnection).apply {
-        connectTimeout = 10000
-        readTimeout = 15000
-        requestMethod = "GET"
-        setRequestProperty("Accept", "application/json")
-    }
-    try {
-        if (connection.responseCode !in 200..299) error("Não foi possível obter o stream (HTTP " + connection.responseCode + ").")
-        val json = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
-        val streams = json.optJSONArray("streams") ?: error("Não há streams disponíveis para este canal.")
-        for (index in 0 until streams.length()) {
-            val stream = streams.optJSONObject(index) ?: continue
-            val streamUrl = stream.optString("url").ifBlank { stream.optString("externalUrl") }
-            if (!streamUrl.startsWith("http")) continue
-            val lower = streamUrl.lowercase()
-            val mime = when {
-                ".m3u8" in lower -> MimeTypes.APPLICATION_M3U8
-                ".mpd" in lower -> MimeTypes.APPLICATION_MPD
-                else -> null
+private suspend fun fetchChannels(): List<TvChannel> = withContext(Dispatchers.IO) {
+    val manifest = getJson("$ADDON_BASE/manifest.json")
+    val catalogs = manifest.optJSONArray("catalogs")
+        ?: error("O manifest do addon não anuncia catálogos.")
+    val found = linkedMapOf<String, TvChannel>()
+    val errors = mutableListOf<String>()
+
+    for (index in 0 until catalogs.length()) {
+        val catalog = catalogs.optJSONObject(index) ?: continue
+        val type = catalog.optString("type")
+        val catalogId = catalog.optString("id")
+        if (type != "tv" || catalogId.isBlank()) continue
+
+        val catalogUrl = "$ADDON_BASE/catalog/\${Uri.encode(type)}/\${Uri.encode(catalogId)}.json"
+        try {
+            val response = getJson(catalogUrl)
+            val metas = response.optJSONArray("metas") ?: continue
+            for (metaIndex in 0 until metas.length()) {
+                val meta = metas.optJSONObject(metaIndex) ?: continue
+                val id = meta.optString("id").takeIf { it.isNotBlank() } ?: continue
+                val name = meta.optString("name").takeIf { it.isNotBlank() } ?: id
+                val logo = meta.optString("logo").ifBlank { meta.optString("poster") }
+                found.putIfAbsent(id, TvChannel(id, name, logo))
             }
-            return@withContext TvStream(streamUrl, mime)
+        } catch (e: Exception) {
+            errors += "$catalogId: \${e.message}"
         }
-        error("Este canal não tem um stream direto disponível.")
-    } finally {
-        connection.disconnect()
     }
+
+    if (found.isEmpty()) {
+        val available = (0 until catalogs.length()).mapNotNull { catalogs.optJSONObject(it) }
+            .joinToString { item -> item.optString("type") + "/" + item.optString("id") }
+        val detail = errors.firstOrNull()
+        error(
+            if (available.isBlank()) "O addon respondeu, mas não anunciou catálogos de canais."
+            else "O addon anunciou catálogos ($available), mas não devolveu canais." +
+                (detail?.let { " Detalhe: $it" } ?: "")
+        )
+    }
+    found.values.toList()
+}
+
+private suspend fun resolveStream(channelId: String): TvStream = withContext(Dispatchers.IO) {
+    val endpoint = "$ADDON_BASE/stream/tv/\${Uri.encode(channelId)}.json"
+    val response = getJson(endpoint)
+    val streams = response.optJSONArray("streams")
+        ?: error("O addon não devolveu streams para $channelId.")
+    for (index in 0 until streams.length()) {
+        val stream = streams.optJSONObject(index) ?: continue
+        val streamUrl = stream.optString("url").ifBlank { stream.optString("externalUrl") }
+        if (!streamUrl.startsWith("http")) continue
+
+        val headers = linkedMapOf<String, String>()
+        val directHeaders = stream.optJSONObject("headers")
+        if (directHeaders != null) {
+            val keys = directHeaders.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                headers[key] = directHeaders.optString(key)
+            }
+        }
+        val proxyHeaders = stream.optJSONObject("behaviorHints")?.optJSONObject("proxyHeaders")
+        val requestHeaders = proxyHeaders?.optJSONObject("request")
+        if (requestHeaders != null) {
+            val keys = requestHeaders.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                headers[key] = requestHeaders.optString(key)
+            }
+        }
+        val lower = streamUrl.substringBefore("?").lowercase()
+        val mime = when {
+            lower.endsWith(".m3u8") -> MimeTypes.APPLICATION_M3U8
+            lower.endsWith(".mpd") -> MimeTypes.APPLICATION_MPD
+            else -> null
+        }
+        return@withContext TvStream(streamUrl, mime, headers)
+    }
+    error("O addon não disponibilizou um endereço de stream válido.")
 }
