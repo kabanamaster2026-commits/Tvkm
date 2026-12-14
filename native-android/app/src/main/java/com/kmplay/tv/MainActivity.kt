@@ -61,6 +61,8 @@ private val AccentPink = Color(0xFFB76CFF)
 private val Muted = Color(0xFF98A5B8)
 private val White = Color(0xFFF7F9FC)
 
+private data class CatalogShelf(val title: String, val items: List<MediaItem>, val source: String)
+
 private fun isPortugueseSubtitle(language: String): Boolean {
     val code = language.trim().lowercase()
     return code.startsWith("pt") || code == "por" || code == "pob" || code.contains("portuguese")
@@ -164,6 +166,8 @@ private fun KMPlayApp() {
         )
     }
     var catalogs by remember { mutableStateOf(emptyList<MediaItem>()) }
+    var catalogShelves by remember { mutableStateOf(emptyList<CatalogShelf>()) }
+    var providerShelves by remember { mutableStateOf(emptyList<CatalogShelf>()) }
     var tvChannels by remember { mutableStateOf(emptyList<TvChannel>()) }
     var selectedMedia by remember { mutableStateOf<MediaItem?>(null) }
     var streams by remember { mutableStateOf(emptyList<StreamItem>()) }
@@ -198,23 +202,33 @@ private fun KMPlayApp() {
         error = null
         scope.launch {
             try {
-                val loaded = withContext(Dispatchers.IO) {
+                val shelves = withContext(Dispatchers.IO) {
                     val wanted = if (section == "SÉRIES") "series" else "movie"
                     addons.filter { it.enabled }.flatMap { addon ->
                         runCatching {
                             val manifest = addonClient.manifest(addon.manifestUrl)
                             if ("catalog" !in manifest.resources) emptyList()
-                            else manifest.catalogs.filter { it.type == wanted }.flatMap { ref ->
+                            else manifest.catalogs.filter { it.type == wanted }.mapNotNull { ref ->
                                 val extras = if (selectedGenre.isNotBlank() && "genre" in ref.extra) {
                                     mapOf("genre" to selectedGenre)
                                 } else emptyMap()
-                                addonClient.catalog(addon, ref.type, ref.id, extras)
+                                val titles = addonClient.catalog(addon, ref.type, ref.id, extras)
+                                    .distinctBy { "${it.type}:${it.id}" }
+                                if (titles.isEmpty()) null else CatalogShelf(
+                                    title = ref.name.ifBlank { ref.id },
+                                    items = titles,
+                                    source = addon.name
+                                )
                             }
                         }.getOrDefault(emptyList())
-                    }.distinctBy { "${it.type}:${it.id}" }
+                    }
                 }
-                catalogs = loaded
-                if (loaded.isEmpty()) error = "Não foi possível obter este catálogo."
+                catalogShelves = shelves
+                providerShelves = shelves.filter { shelf ->
+                    Regex("(?i)netflix|prime video|amazon|disney\\+?|max|hbo|apple tv|paramount|skyshowtime|mubi|filmin").containsMatchIn(shelf.title)
+                }
+                catalogs = shelves.flatMap { it.items }.distinctBy { "${it.type}:${it.id}" }
+                if (catalogs.isEmpty()) error = "Não foi possível obter este catálogo."
             } catch (e: Exception) {
                 error = e.message ?: "Falha ao carregar o catálogo."
             } finally {
@@ -548,17 +562,38 @@ private fun KMPlayApp() {
                                     }
                                 }
                                 if (catalogs.isEmpty() && !loading) Text("Ainda sem títulos para mostrar.", color = Muted)
-                                if (catalogs.isNotEmpty()) {
-                                    Text(if (tab == "FILMES") "EM DESTAQUE" else "PARA VER A SEGUIR", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                                        items(catalogs, key = { it.id }) { item ->
-                                            FocusSurface(Modifier.width(158.dp).height(242.dp), onClick = { loadStreams(item) }) {
-                                                Box(Modifier.fillMaxSize()) {
-                                                    AsyncImage(model = item.poster, contentDescription = item.name, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                                                    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Ink.copy(alpha = .95f)))))
-                                                    Column(Modifier.align(Alignment.BottomStart).padding(11.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                                        Text(item.name, color = White, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 2)
-                                                        Text(item.year, color = Muted, fontSize = 10.sp)
+                                if (providerShelves.isNotEmpty()) {
+                                    Text("POR SERVIÇO DE STREAMING", color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                                        items(providerShelves, key = { "provider-${it.source}-${it.title}" }) { shelf ->
+                                            FocusSurface(
+                                                Modifier.height(42.dp).widthIn(min = 112.dp),
+                                                selected = genre == shelf.title,
+                                                onClick = {
+                                                    genre = shelf.title
+                                                    catalogs = shelf.items
+                                                }
+                                            ) {
+                                                Box(Modifier.fillMaxSize().padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+                                                    Text(shelf.title, color = White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                if (catalogShelves.isNotEmpty()) {
+                                    catalogShelves.forEachIndexed { index, shelf ->
+                                        Text(shelf.title.uppercase(), color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                                        LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                            items(shelf.items, key = { "${shelf.source}-${shelf.title}-${it.type}-${it.id}" }) { item ->
+                                                FocusSurface(Modifier.width(158.dp).height(242.dp), onClick = { loadStreams(item) }) {
+                                                    Box(Modifier.fillMaxSize()) {
+                                                        AsyncImage(model = item.poster, contentDescription = item.name, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                                                        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Ink.copy(alpha = .95f)))))
+                                                        Column(Modifier.align(Alignment.BottomStart).padding(11.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                                            Text(item.name, color = White, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 2)
+                                                            Text(item.year, color = Muted, fontSize = 10.sp)
+                                                        }
                                                     }
                                                 }
                                             }
