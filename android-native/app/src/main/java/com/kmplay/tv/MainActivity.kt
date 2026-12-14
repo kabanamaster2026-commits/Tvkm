@@ -217,8 +217,8 @@ private fun MainBrowser(
                 }
                 Spacer(Modifier.width(10.dp))
                 Column {
-                    Text("KM PLAY", color = MainText, fontWeight = FontWeight.Black, fontSize = 17.sp, letterSpacing = 1.sp)
-                    Text("TV EM DIRETO", color = MutedText, fontSize = 9.sp, letterSpacing = 1.4.sp)
+                    Text("KM TV", color = MainText, fontWeight = FontWeight.Black, fontSize = 17.sp, letterSpacing = 1.sp)
+                    Text("TELEVISÃO EM DIRETO", color = MutedText, fontSize = 9.sp, letterSpacing = 1.4.sp)
                 }
             }
             Spacer(Modifier.height(36.dp))
