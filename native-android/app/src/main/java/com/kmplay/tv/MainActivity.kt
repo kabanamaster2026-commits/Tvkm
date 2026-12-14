@@ -52,12 +52,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-private val Ink = Color(0xFF080B12)
-private val Surface = Color(0xFF111827)
-private val Surface2 = Color(0xFF1A2333)
-private val Accent = Color(0xFF8B72FF)
-private val Muted = Color(0xFF9AA6B8)
-private val White = Color(0xFFF7F8FC)
+private val Ink = Color(0xFF07090F)
+private val Surface = Color(0xFF10141D)
+private val Surface2 = Color(0xFF171D29)
+private val Accent = Color(0xFF45D7E8)
+private val AccentPink = Color(0xFFB76CFF)
+private val Muted = Color(0xFF98A5B8)
+private val White = Color(0xFFF7F9FC)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -292,7 +293,7 @@ private fun KMPlayApp() {
         error = null
         scope.launch {
             try {
-                streams = withContext(Dispatchers.IO) {
+                val available = withContext(Dispatchers.IO) {
                     addons.filter { it.enabled }.flatMap { addon ->
                         runCatching {
                             val manifest = addonClient.manifest(addon.manifestUrl)
@@ -300,7 +301,26 @@ private fun KMPlayApp() {
                         }.getOrDefault(emptyList())
                     }.distinctBy { it.url }
                 }
-                if (streams.isEmpty()) error = "Nenhuma fonte compatível até 1080p foi devolvida pelos addons instalados."
+                streams = available
+                if (available.isEmpty()) {
+                    error = "Nenhuma fonte compatível até 1080p foi devolvida pelos addons instalados."
+                } else {
+                    val first = available.first()
+                    val addonSubs = withContext(Dispatchers.IO) {
+                        addons.filter { it.enabled }.flatMap { addon ->
+                            runCatching {
+                                val manifest = addonClient.manifest(addon.manifestUrl)
+                                if ("subtitles" in manifest.resources) addonClient.subtitles(addon, item) else emptyList()
+                            }.getOrDefault(emptyList())
+                        }
+                    }
+                    subtitleUrl = first.subtitles.firstOrNull { it.lang.startsWith("pt", true) }?.url
+                        ?: addonSubs.firstOrNull { it.lang.startsWith("pt", true) }?.url
+                    playerHeaders = first.headers
+                    nowPlayingTitle = item.name
+                    playerUrl = first.url
+                    selectedMedia = null
+                }
             } finally {
                 loading = false
             }
@@ -413,7 +433,7 @@ private fun KMPlayApp() {
                                     Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Ink.copy(alpha = .96f), Ink.copy(alpha = .56f), Color.Transparent))))
                                     Column(Modifier.align(Alignment.CenterStart).padding(26.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                         Text("KM PLAY ORIGINAL EXPERIENCE", color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                                        Text("Tudo o que gostas.\\nNum só lugar.", color = White, fontSize = 30.sp, fontWeight = FontWeight.Black, lineHeight = 34.sp)
+                                        Text("Tudo o que gostas.\nNum só lugar.", color = White, fontSize = 30.sp, fontWeight = FontWeight.Black, lineHeight = 34.sp)
                                         Text("Filmes  ·  Séries  ·  TV  ·  Música", color = Muted, fontSize = 14.sp)
                                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                             Button(onClick = { tab = "FILMES"; loadCatalogs("FILMES") }) { Text("Explorar filmes") }
