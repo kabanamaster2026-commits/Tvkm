@@ -154,6 +154,8 @@ private fun KMPlayApp() {
         mutableStateOf(prefs.getString("addon_url", SourceEndpoints.PLAVIO) ?: SourceEndpoints.PLAVIO)
     }
     var musicSearch by remember { mutableStateOf("") }
+    var globalSearch by remember { mutableStateOf("") }
+    var genre by remember { mutableStateOf("Todos") }
     var yumaTracks by remember { mutableStateOf(emptyList<YumaTrack>()) }
 
     DisposableEffect(Unit) {
@@ -163,7 +165,8 @@ private fun KMPlayApp() {
         }
     }
 
-    fun loadCatalogs(section: String) {
+    fun loadCatalogs(section: String, selectedGenre: String = "") {
+        genre = if (selectedGenre.isBlank()) "Todos" else selectedGenre
         loading = true
         error = null
         scope.launch {
@@ -173,7 +176,10 @@ private fun KMPlayApp() {
                     val manifest = addonClient.manifest(metadataAddon.manifestUrl)
                     val wanted = if (section == "SÉRIES") "series" else "movie"
                     manifest.catalogs.filter { it.type == wanted }
-                        .flatMap { addonClient.catalog(metadataAddon, it.type, it.id) }
+                        .flatMap { ref ->
+                            val extras = if (selectedGenre.isBlank()) emptyMap() else mapOf("genre" to selectedGenre)
+                            addonClient.catalog(metadataAddon, ref.type, ref.id, extras)
+                        }
                         .distinctBy { it.id }
                 }
                 catalogs = loaded
@@ -220,6 +226,27 @@ private fun KMPlayApp() {
         }
     }
 
+
+    fun searchAll(query: String) {
+        if (query.isBlank()) return
+        loading = true
+        error = null
+        scope.launch {
+            try {
+                val found = withContext(Dispatchers.IO) {
+                    val metadata = AddonConfig("Cinemeta", SourceEndpoints.CINEMETA)
+                    listOf("movie", "series").flatMap { type ->
+                        addonClient.catalog(metadata, type, "top", mapOf("search" to query.trim()))
+                    }.distinctBy { it.id }
+                }
+                catalogs = found
+                if (found.isEmpty()) error = "Não foram encontrados resultados."
+            } catch (e: Exception) {
+                error = e.message ?: "A pesquisa falhou."
+            } finally { loading = false }
+        }
+    }
+
     fun playYuma(track: YumaTrack) {
         loading = true
         error = null
@@ -259,17 +286,18 @@ private fun KMPlayApp() {
     MaterialTheme(colorScheme = darkColorScheme(primary = Accent, background = Ink, surface = Surface, onSurface = White)) {
         Box(Modifier.fillMaxSize().background(Ink)) {
             if (playerUrl == null) {
-                Row(Modifier.fillMaxSize()) {
-                    Column(
-                        Modifier.width(164.dp).fillMaxHeight().background(Color(0xFF0C111B)).padding(horizontal = 14.dp, vertical = 22.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                Column(Modifier.fillMaxSize()) {
+                    Row(
+                        Modifier.fillMaxWidth().height(76.dp).background(Color(0xFF0C111B)).padding(horizontal = 28.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text("KM", color = Accent, fontSize = 34.sp, fontWeight = FontWeight.Black)
                         Text("PLAY", color = White, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
-                        Spacer(Modifier.height(20.dp))
-                        listOf("INÍCIO", "FILMES", "SÉRIES", "TV", "MÚSICA", "DEFINIÇÕES").forEach { destination ->
+                        Spacer(Modifier.width(18.dp))
+                        listOf("INÍCIO", "FILMES", "SÉRIES", "TV", "MÚSICA", "PESQUISAR", "DEFINIÇÕES").forEach { destination ->
                             FocusSurface(
-                                modifier = Modifier.fillMaxWidth().height(48.dp),
+                                modifier = Modifier.width(if (destination == "DEFINIÇÕES") 118.dp else 104.dp).height(46.dp),
                                 selected = tab == destination,
                                 onClick = {
                                     tab = destination
@@ -277,6 +305,7 @@ private fun KMPlayApp() {
                                     when (destination) {
                                         "FILMES", "SÉRIES" -> loadCatalogs(destination)
                                         "TV" -> loadTvChannels()
+                                        "PESQUISAR" -> { catalogs = emptyList(); globalSearch = "" }
                                     }
                                 }
                             ) {
@@ -286,11 +315,11 @@ private fun KMPlayApp() {
                             }
                         }
                         Spacer(Modifier.weight(1f))
-                        Text("KM PLAY  •  BETA", color = Muted, fontSize = 10.sp)
+                        Text("KM PLAY", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
 
                     Column(
-                        Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(start = 28.dp, end = 28.dp, top = 24.dp, bottom = 28.dp),
+                        Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(start = 34.dp, end = 34.dp, top = 24.dp, bottom = 28.dp),
                         verticalArrangement = Arrangement.spacedBy(22.dp)
                     ) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -351,6 +380,35 @@ private fun KMPlayApp() {
                             }
 
                             "FILMES", "SÉRIES" -> {
+
+                                val genres = listOf("Todos", "Ação", "Aventura", "Animação", "Comédia", "Crime", "Documentário", "Drama", "Fantasia", "Ficção científica", "Terror", "Thriller", "Romance")
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    items(genres) { label ->
+                                        FocusSurface(Modifier.height(40.dp).widthIn(min = 76.dp), selected = genre == label, onClick = {
+                                            val apiGenre = when(label) {
+                                                "Todos" -> ""
+                                                "Ação" -> "Action"
+                                                "Aventura" -> "Adventure"
+                                                "Animação" -> "Animation"
+                                                "Comédia" -> "Comedy"
+                                                "Crime" -> "Crime"
+                                                "Documentário" -> "Documentary"
+                                                "Drama" -> "Drama"
+                                                "Fantasia" -> "Fantasy"
+                                                "Ficção científica" -> "Sci-Fi"
+                                                "Terror" -> "Horror"
+                                                "Thriller" -> "Thriller"
+                                                "Romance" -> "Romance"
+                                                else -> label
+                                            }
+                                            loadCatalogs(tab, apiGenre)
+                                        }) {
+                                            Box(Modifier.fillMaxSize().padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+                                                Text(label, color = if (genre == label) White else Muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                            }
+                                        }
+                                    }
+                                }
                                 if (catalogs.isEmpty() && !loading) Text("Ainda sem títulos para mostrar.", color = Muted)
                                 if (catalogs.isNotEmpty()) {
                                     Text(if (tab == "FILMES") "EM DESTAQUE" else "PARA VER A SEGUIR", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
@@ -406,6 +464,27 @@ private fun KMPlayApp() {
                                                         Text(channel.name, color = White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 2)
                                                         Text("VER CANAL  ›", color = Accent, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                                                     }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+
+                            "PESQUISAR" -> {
+                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    InputField(globalSearch, { globalSearch = it }, "Pesquisar filmes e séries", Modifier.weight(1f))
+                                    Button(onClick = { searchAll(globalSearch) }) { Text("Pesquisar") }
+                                }
+                                if (catalogs.isNotEmpty()) {
+                                    Text("RESULTADOS", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                        items(catalogs, key = { it.id }) { item ->
+                                            FocusSurface(Modifier.width(142.dp).height(222.dp), onClick = { loadStreams(item) }) {
+                                                Column(Modifier.fillMaxSize()) {
+                                                    AsyncImage(item.poster, item.name, Modifier.fillMaxWidth().weight(1f), contentScale = ContentScale.Crop)
+                                                    Text(item.name, color = White, fontSize = 12.sp, modifier = Modifier.padding(8.dp), maxLines = 2)
                                                 }
                                             }
                                         }
