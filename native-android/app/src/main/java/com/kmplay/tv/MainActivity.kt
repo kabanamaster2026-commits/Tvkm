@@ -3,6 +3,7 @@ package com.kmplay.tv
 import android.os.Bundle
 import android.content.pm.ActivityInfo
 import android.view.View
+import android.view.MotionEvent
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -61,11 +62,21 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        @Suppress("DEPRECATION")
+        hideSystemBars()
+        setContent { KmPlayLiveTv() }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun hideSystemBars() {
         window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
             or View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-            or View.SYSTEM_UI_FLAG_LAYOUT_STABLE)
-        setContent { KmPlayLiveTv() }
+            or View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+            or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) hideSystemBars()
     }
 }
 
@@ -156,6 +167,13 @@ private fun KmPlayLiveTv() {
                                 useController = false
                                 resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FILL
                                 setShowBuffering(PlayerView.SHOW_BUFFERING_ALWAYS)
+                                setOnTouchListener { _, event ->
+                                    if (event.action == MotionEvent.ACTION_UP) {
+                                        player.pause()
+                                        playing = false
+                                    }
+                                    true
+                                }
                             }
                         },
                         update = {
@@ -163,14 +181,6 @@ private fun KmPlayLiveTv() {
                             it.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FILL
                         },
                         modifier = Modifier.fillMaxSize()
-                    )
-                    // A single tap anywhere on the video returns to the channel list.
-                    Box(
-                        Modifier.fillMaxSize()
-                            .clickable {
-                                player.pause()
-                                playing = false
-                            }
                     )
                 }
             } else {
