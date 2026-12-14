@@ -10,6 +10,15 @@
 
 Because this component is adapted from GPL-licensed code, the combined KM Play source containing it is provided under GPL-3.0-or-later. Keep the corresponding source and this notice with distributed builds.
 
+
+## NuvioTV
+
+- Project: https://github.com/NuvioMedia/NuvioTV
+- License: GNU General Public License version 3 (GPL-3.0).
+- KM Play now includes an adapted Android TV focus-card component at `native-android/app/src/main/java/com/kmplay/tv/ui/components/KmTvFocusableCard.kt`.
+- The adaptation follows the focus-aware TV card patterns in NuvioTV's `ContentCard.kt` and `SidebarNavigation.kt`, using AndroidX TV Material cards and focus borders.
+- The GPL-3.0 license text is included in `LICENSE-GPL-3.0.txt`.
+
 ## Plavio
 
 - Project: https://github.com/PlavioMedia/Plavio
