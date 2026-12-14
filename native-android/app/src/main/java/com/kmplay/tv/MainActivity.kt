@@ -227,20 +227,6 @@ private fun KMPlayApp() {
         }
     }
 
-    DisposableEffect(player, musicQueueIndex, musicQueue, isMusicPlayback) {
-        val queueListener = object : androidx.media3.common.Player.Listener {
-            override fun onPlaybackStateChanged(playbackState: Int) {
-                if (playbackState == androidx.media3.common.Player.STATE_ENDED &&
-                    isMusicPlayback && musicQueueIndex < musicQueue.lastIndex
-                ) {
-                    playYumaAt(musicQueueIndex + 1)
-                }
-            }
-        }
-        player.addListener(queueListener)
-        onDispose { player.removeListener(queueListener) }
-    }
-
     fun loadCatalogs(section: String, selectedGenre: String = "") {
         genre = if (selectedGenre.isBlank()) "Todos" else selectedGenre
         selectedProvider = ""
@@ -391,6 +377,20 @@ private fun KMPlayApp() {
 
     fun playPreviousYuma() {
         if (musicQueue.isNotEmpty()) playYumaAt((musicQueueIndex - 1).coerceAtLeast(0))
+    }
+
+    DisposableEffect(player, musicQueueIndex, musicQueue, isMusicPlayback) {
+        val queueListener = object : androidx.media3.common.Player.Listener {
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                if (playbackState == androidx.media3.common.Player.STATE_ENDED &&
+                    isMusicPlayback && musicQueueIndex < musicQueue.lastIndex
+                ) {
+                    playYumaAt(musicQueueIndex + 1)
+                }
+            }
+        }
+        player.addListener(queueListener)
+        onDispose { player.removeListener(queueListener) }
     }
 
     fun toggleTvFavorite(channel: TvChannel) {
