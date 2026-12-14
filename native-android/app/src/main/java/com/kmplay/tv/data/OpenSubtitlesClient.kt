@@ -23,7 +23,8 @@ class OpenSubtitlesClient {
 
     fun search(apiKey: String, imdbId: String, title: String): List<OpenSubtitle> {
         require(apiKey.isNotBlank()) { "Configura a chave API do OpenSubtitles nas definições." }
-        val numericImdb = imdbId.removePrefix("tt").takeIf { it.isNotBlank() && it.all(Char::isDigit) }\n        val query = if (numericImdb != null) "imdb_id=$numericImdb" else "query=${URLEncoder.encode(title, "UTF-8")}"
+        val numericImdb = imdbId.removePrefix("tt").takeIf { it.isNotBlank() && it.all(Char::isDigit) }
+        val query = if (numericImdb != null) "imdb_id=$numericImdb" else "query=${URLEncoder.encode(title, "UTF-8")}"
         val url = "https://api.opensubtitles.com/api/v1/subtitles?$query&languages=pt,pt-br"
         val request = Request.Builder().url(url)
             .header("Api-Key", apiKey.trim())
