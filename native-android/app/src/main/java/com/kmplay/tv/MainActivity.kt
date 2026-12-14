@@ -454,8 +454,9 @@ private fun KMPlayApp() {
                                         Text("Tudo o que gostas.\nNum só lugar.", color = White, fontSize = 30.sp, fontWeight = FontWeight.Black, lineHeight = 34.sp)
                                         Text("Filmes  ·  Séries  ·  TV  ·  Música", color = Muted, fontSize = 14.sp)
                                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                            if (hero != null) Button(onClick = { loadStreams(hero) }) { Text("▶  Reproduzir") }
                                             Button(onClick = { tab = "FILMES"; loadCatalogs("FILMES") }) { Text("Explorar filmes") }
-                                            Button(onClick = { tab = "TV"; loadTvChannels() }) { Text("Ver televisão") }
+                                            Button(onClick = { tab = "TV"; loadTvChannels() }) { Text("TV em direto") }
                                         }
                                     }
                                 }
@@ -497,7 +498,7 @@ private fun KMPlayApp() {
 
                             "FILMES", "SÉRIES" -> {
 
-                                val genres = listOf("Todos", "Ação", "Aventura", "Animação", "Comédia", "Crime", "Documentário", "Drama", "Fantasia", "Ficção científica", "Terror", "Thriller", "Romance")
+                                val genres = listOf("Todos", "Ação", "Aventura", "Animação", "Comédia", "Crime", "Documentário", "Drama", "Fantasia", "Ficção científica", "Mistério", "Terror", "Thriller", "Romance", "Guerra", "Família", "Musical", "História", "Western")
                                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     items(genres) { label ->
                                         FocusSurface(Modifier.height(40.dp).widthIn(min = 76.dp), selected = genre == label || (label == "Ação" && genre == "Action") || (label == "Aventura" && genre == "Adventure") || (label == "Animação" && genre == "Animation") || (label == "Comédia" && genre == "Comedy") || (label == "Documentário" && genre == "Documentary") || (label == "Fantasia" && genre == "Fantasy") || (label == "Ficção científica" && genre == "Sci-Fi") || (label == "Terror" && genre == "Horror"), onClick = {
@@ -513,6 +514,12 @@ private fun KMPlayApp() {
                                                 "Fantasia" -> "Fantasy"
                                                 "Ficção científica" -> "Sci-Fi"
                                                 "Terror" -> "Horror"
+                                                "Mistério" -> "Mystery"
+                                                "Guerra" -> "War"
+                                                "Família" -> "Family"
+                                                "Musical" -> "Music"
+                                                "História" -> "History"
+                                                "Western" -> "Western"
                                                 "Thriller" -> "Thriller"
                                                 "Romance" -> "Romance"
                                                 else -> label
@@ -522,6 +529,21 @@ private fun KMPlayApp() {
                                             Box(Modifier.fillMaxSize().padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
                                                 Text(label, color = if (genre == label) White else Muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                             }
+                                        }
+                                    }
+                                }
+                                val featuredTitle = catalogs.firstOrNull { it.background.isNotBlank() } ?: catalogs.firstOrNull()
+                                if (featuredTitle != null) {
+                                    Box(Modifier.fillMaxWidth().height(226.dp).clip(RoundedCornerShape(24.dp)).background(Surface2)) {
+                                        val backdrop = featuredTitle.background.ifBlank { featuredTitle.poster }
+                                        AsyncImage(model = backdrop, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                                        Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Ink.copy(alpha = .98f), Ink.copy(alpha = .76f), Color.Transparent))))
+                                        Column(Modifier.align(Alignment.CenterStart).padding(24.dp).widthIn(max = 520.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            Text(if (tab == "FILMES") "ESCOLHA DA KM PLAY" else "SÉRIE EM DESTAQUE", color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                                            Text(featuredTitle.name, color = White, fontSize = 26.sp, fontWeight = FontWeight.Black, maxLines = 2)
+                                            Text(featuredTitle.year, color = Muted, fontSize = 12.sp)
+                                            Text(featuredTitle.description, color = White.copy(alpha = .82f), fontSize = 12.sp, maxLines = 2)
+                                            Button(onClick = { loadStreams(featuredTitle) }) { Text("▶  REPRODUZIR AGORA") }
                                         }
                                     }
                                 }
