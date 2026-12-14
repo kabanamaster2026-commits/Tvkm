@@ -6,10 +6,11 @@
 
     <application
         android:allowBackup="false"
-        android:icon="@drawable/ic_launcher"
-        android:label="KM Play"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="KM TV"
         android:supportsRtl="true"
-        android:theme="@style/Theme.KMPlay"
+        android:theme="@style/Theme.KMTv"
         android:usesCleartextTraffic="false">
         <activity
             android:name=".MainActivity"
