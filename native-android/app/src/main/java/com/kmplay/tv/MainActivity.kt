@@ -31,7 +31,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.MediaItem as PlayerMediaItem
+import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.PlayerView
 import com.kmplay.tv.data.*
 import kotlinx.coroutines.Dispatchers
@@ -56,19 +58,21 @@ private fun KMPlayApp() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val addonClient = remember { StremioAddonClient() }
+    val tvClient = remember { TvPortuguesaClient() }
     val prefs = remember { context.getSharedPreferences("kmplay_native", android.content.Context.MODE_PRIVATE) }
     val player = remember { ExoPlayer.Builder(context).build() }
     var tab by remember { mutableStateOf("INÍCIO") }
-    var addons by remember { mutableStateOf(listOf(AddonConfig("Plavio", prefs.getString("addon_url", "https://hd.plavio.site") ?: "https://hd.plavio.site"))) }
+    var addons by remember { mutableStateOf(listOf(AddonConfig("Plavio", prefs.getString("addon_url", SourceEndpoints.PLAVIO) ?: SourceEndpoints.PLAVIO))) }
     var selectedAddon by remember { mutableStateOf<AddonConfig?>(null) }
     var catalogs by remember { mutableStateOf(emptyList<MediaItem>()) }
     var playlist by remember { mutableStateOf(emptyList<PlaylistItem>()) }
     var selectedMedia by remember { mutableStateOf<MediaItem?>(null) }
     var streams by remember { mutableStateOf(emptyList<StreamItem>()) }
     var playerUrl by remember { mutableStateOf<String?>(null) }
+    var playerHeaders by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    var addonUrl by remember { mutableStateOf(prefs.getString("addon_url", "https://hd.plavio.site") ?: "https://hd.plavio.site") }
+    var addonUrl by remember { mutableStateOf(prefs.getString("addon_url", SourceEndpoints.PLAVIO) ?: SourceEndpoints.PLAVIO) }
     var m3uUrl by remember { mutableStateOf(prefs.getString("m3u_url", "") ?: "") }
     var musicUrl by remember { mutableStateOf(prefs.getString("music_url", "") ?: "") }
 
@@ -91,6 +95,22 @@ private fun KMPlayApp() {
                 if (loaded.isEmpty()) error = "O addon respondeu, mas não publicou catálogos para esta secção."
             } catch (e: Exception) { error = e.message ?: "Não foi possível carregar o addon." }
             finally { loading = false }
+        }
+    }
+
+    fun loadTvChannels() {
+        loading = true
+        error = null
+        scope.launch {
+            try {
+                val loaded = withContext(Dispatchers.IO) { tvClient.channels() }
+                playlist = loaded
+                if (loaded.isEmpty()) error = "O addon TV Portuguesa não devolveu canais disponíveis."
+            } catch (e: Exception) {
+                error = e.message ?: "Não foi possível carregar a TV Portuguesa."
+            } finally {
+                loading = false
+            }
         }
     }
 
@@ -139,7 +159,7 @@ private fun KMPlayApp() {
                                 .onFocusChanged { focused = it.isFocused }
                                 .clickable {
                                     tab = item
-                                    when (item) { "FILMES", "SÉRIES" -> loadCatalogs(item); "TV" -> if (m3uUrl.isNotBlank()) loadM3u(m3uUrl, "TV"); "MÚSICA" -> if ((musicUrl.ifBlank { m3uUrl }).isNotBlank()) loadM3u(musicUrl.ifBlank { m3uUrl }, "MÚSICA") }
+                                    when (item) { "FILMES", "SÉRIES" -> loadCatalogs(item); "TV" -> loadTvChannels(); "MÚSICA" -> if ((musicUrl.ifBlank { m3uUrl }).isNotBlank()) loadM3u(musicUrl.ifBlank { m3uUrl }, "MÚSICA") }
                                 }.focusable().padding(horizontal = 12.dp, vertical = 14.dp)
                         ) { Text(item, color = if (tab == item) White else Muted, fontWeight = FontWeight.SemiBold) }
                     }
@@ -165,7 +185,7 @@ private fun KMPlayApp() {
                         "FILMES", "SÉRIES", "TV", "MÚSICA" -> {
                             if (tab == "TV" || tab == "MÚSICA") {
                                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    Button(onClick = { if ((if (tab == "TV") m3uUrl else musicUrl.ifBlank { m3uUrl }).isNotBlank()) loadM3u(if (tab == "TV") m3uUrl else musicUrl.ifBlank { m3uUrl }, if(tab=="TV") "TV" else "MÚSICA") else error = "Configura primeiro a URL M3U em Addons." }) { Text("Carregar lista M3U") }
+                                    Button(onClick = { if (tab == "TV") loadTvChannels() else if ((musicUrl.ifBlank { m3uUrl }).isNotBlank()) loadM3u(musicUrl.ifBlank { m3uUrl }, "MÚSICA") else error = "A música Yuma será ligada nesta secção." }) { Text(if (tab == "TV") "Carregar TV Portuguesa" else "Carregar música") }
                                     Button(onClick = { tab = "ADDONS" }) { Text("Configurar fontes") }
                                 }
                                 Spacer(Modifier.height(14.dp))
@@ -177,7 +197,7 @@ private fun KMPlayApp() {
                                     val title = if (item is PlaylistItem) item.name else (item as MediaItem).name
                                     val subtitle = if (item is PlaylistItem) item.group else (item as MediaItem).year
                                     Box(Modifier.width(170.dp).height(190.dp).background(Panel, RoundedCornerShape(16.dp)).onFocusChanged { }.clickable {
-                                        if (item is PlaylistItem) { playerUrl = item.url } else loadStreams(item as MediaItem)
+                                        if (item is PlaylistItem) { playerHeaders = item.headers; playerUrl = item.url } else loadStreams(item as MediaItem)
                                     }.focusable().padding(14.dp), contentAlignment = Alignment.BottomStart) {
                                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                             Text(title, color = White, fontWeight = FontWeight.Bold, maxLines = 2)
@@ -205,12 +225,12 @@ private fun KMPlayApp() {
                                     }
                                 }) { Text("Validar e adicionar addon") }
                                 Spacer(Modifier.height(8.dp))
-                                Text("Lista M3U de TV / Rádio / Música", color = White, fontWeight = FontWeight.Bold)
+                                Text("TV: addon TV Portuguesa integrado automaticamente", color = White, fontWeight = FontWeight.Bold)
                                 BasicTextField(value = m3uUrl, onValueChange = { m3uUrl = it }, singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(color = White, fontSize = 16.sp), modifier = Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(10.dp)).padding(14.dp))
                                 Spacer(Modifier.height(8.dp))
                                 Text("Lista M3U de música / rádio (opcional)", color = White, fontWeight = FontWeight.Bold)
                                 BasicTextField(value = musicUrl, onValueChange = { musicUrl = it }, singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(color = White, fontSize = 16.sp), modifier = Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(10.dp)).padding(14.dp))
-                                Text("As listas são carregadas diretamente do endereço indicado; não é necessário servidor KM Play.", color = Muted, fontSize = 13.sp)
+                                Text("Filmes e séries: Plavio · Televisão: TV Portuguesa · Música: Yuma. As fontes são contactadas diretamente pela app, sem servidor KM Play.", color = Muted, fontSize = 13.sp)
                                 Button(onClick = { prefs.edit().putString("addon_url", addonUrl).putString("m3u_url", m3uUrl).putString("music_url", musicUrl).apply(); error = "Fontes guardadas neste dispositivo." }) { Text("Guardar fontes") }
                                 Spacer(Modifier.height(10.dp))
                                 addons.forEach { Text("• ${it.name} — ${it.manifestUrl}", color = Muted, fontSize = 12.sp) }
@@ -229,7 +249,7 @@ private fun KMPlayApp() {
                         player.prepare()
                         player.playWhenReady = true
                     }
-                    Button(onClick = { player.pause(); playerUrl = null }, modifier = Modifier.align(Alignment.TopEnd).padding(24.dp)) { Text("Fechar") }
+                    Button(onClick = { player.pause(); playerUrl = null; playerHeaders = emptyMap() }, modifier = Modifier.align(Alignment.TopEnd).padding(24.dp)) { Text("Fechar") }
                 }
             }
             if (selectedMedia != null) {
