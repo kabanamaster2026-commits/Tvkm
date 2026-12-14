@@ -54,6 +54,7 @@ import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.ui.PlayerView
 import coil.compose.AsyncImage
 import com.kmplay.tv.data.*
+import com.kmplay.tv.ui.components.KmTvFocusableCard
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -88,26 +89,10 @@ private fun FocusSurface(
     onClick: () -> Unit,
     content: @Composable BoxScope.() -> Unit
 ) {
-    var focused by remember { mutableStateOf(false) }
-    val focusScale by animateFloatAsState(
-        targetValue = if (focused) 1.045f else if (selected) 1.012f else 1f,
-        animationSpec = tween(durationMillis = 170),
-        label = "kmPlayFocusScale"
-    )
-    Box(
-        modifier
-            .scale(focusScale)
-            .shadow(if (focused) 18.dp else 0.dp, RoundedCornerShape(18.dp))
-            .clip(RoundedCornerShape(18.dp))
-            .background(if (selected) Accent.copy(alpha = .18f) else Surface)
-            .border(
-                width = if (focused) 2.dp else 1.dp,
-                color = if (focused) Accent else Color.White.copy(alpha = .07f),
-                shape = RoundedCornerShape(18.dp)
-            )
-            .onFocusChanged { focused = it.isFocused }
-            .clickable(onClick = onClick)
-            .focusable(),
+    KmTvFocusableCard(
+        modifier = modifier,
+        selected = selected,
+        onClick = onClick,
         content = content
     )
 }
