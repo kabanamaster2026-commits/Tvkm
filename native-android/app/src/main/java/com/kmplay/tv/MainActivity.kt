@@ -628,8 +628,9 @@ private fun KMPlayApp() {
                         Button(onClick = { prefs.edit().putString("opensubtitles_key", subtitleApiKey.trim()).apply(); error = "Chave OpenSubtitles guardada neste dispositivo." }) { Text("Guardar chave de legendas") }
                         Text("A pesquisa prioriza português e português do Brasil.", color = Muted, fontSize = 11.sp)
                         Text("FONTES DA KM PLAY", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                                Text("Filmes e séries · Plavio", color = White, fontWeight = FontWeight.Bold)
-                                InputField(addonUrl, { addonUrl = it }, "Endereço do addon", Modifier.fillMaxWidth())
+                                Text("Filmes e séries · PlavioHD + PlavioMeta", color = White, fontWeight = FontWeight.Bold)
+                                Text("OpenSubtitles v3 está instalado automaticamente para legendas PT / PT-BR. Cinemeta funciona como catálogo de reserva.", color = Muted, fontSize = 11.sp)
+                                InputField(addonUrl, { addonUrl = it }, "URL do manifesto PlavioHD configurado", Modifier.fillMaxWidth())
                                 Button(onClick = {
                                     scope.launch {
                                         loading = true
@@ -690,7 +691,7 @@ private fun KMPlayApp() {
                                 if (!subtitle.isNullOrBlank()) {
                                     setSubtitleConfigurations(listOf(
                                         PlayerMediaItem.SubtitleConfiguration.Builder(Uri.parse(subtitle))
-                                            .setMimeType(MimeTypes.APPLICATION_SUBRIP)
+                                            .setMimeType(if (subtitle.substringBefore('?').endsWith(".vtt", true)) MimeTypes.TEXT_VTT else MimeTypes.APPLICATION_SUBRIP)
                                             .setLanguage("pt")
                                             .setSelectionFlags(C.SELECTION_FLAG_DEFAULT)
                                             .build()
@@ -719,6 +720,7 @@ private fun KMPlayApp() {
                     title = { Text(selectedMedia?.name ?: "Escolher fonte") },
                     text = {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            val item = selectedMedia
                             if (loading) Text("A procurar streams…")
                             Button(onClick = {
                                 val item = selectedMedia
