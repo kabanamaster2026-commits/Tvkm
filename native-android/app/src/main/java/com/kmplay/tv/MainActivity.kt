@@ -439,6 +439,33 @@ private fun KMPlayApp() {
                             }
 
                             "TV" -> {
+                                if (tvChannels.isNotEmpty()) {
+                                    val featured = tvChannels.first()
+                                    Box(Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(22.dp)).background(
+                                        Brush.horizontalGradient(listOf(Color(0xFF202B42), Color(0xFF101722), Color(0xFF090D15)))
+                                    )) {
+                                        Row(Modifier.fillMaxSize().padding(28.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                                            if (featured.logo.isNotBlank()) AsyncImage(featured.logo, contentDescription = featured.name, modifier = Modifier.size(112.dp), contentScale = ContentScale.Fit)
+                                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                                Text("KM PLAY  ·  EM DIRETO", color = Accent, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                                                Text(featured.name, color = White, fontSize = 30.sp, fontWeight = FontWeight.Black)
+                                                Text("Canais em direto · TV Portuguesa", color = Muted, fontSize = 14.sp)
+                                                Button(onClick = {
+                                                    loading = true
+                                                    scope.launch {
+                                                        try {
+                                                            val live = withContext(Dispatchers.IO) { tvClient.resolve(featured) }
+                                                            playerHeaders = live.headers
+                                                            nowPlayingTitle = live.name
+                                                            playerUrl = live.url
+                                                        } catch (e: Exception) { error = e.message ?: "Não foi possível abrir o canal." }
+                                                        finally { loading = false }
+                                                    }
+                                                }) { Text("▶  VER AGORA") }
+                                            }
+                                        }
+                                    }
+                                }
                                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                     Button(onClick = { loadTvChannels() }) { Text("Atualizar canais") }
                                     Text("TV PORTUGUESA", color = Muted, fontSize = 10.sp, modifier = Modifier.align(Alignment.CenterVertically))
