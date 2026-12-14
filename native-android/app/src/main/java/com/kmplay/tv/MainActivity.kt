@@ -1,6 +1,7 @@
 package com.kmplay.tv
 
 import android.os.Bundle
+import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -32,6 +33,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.media3.common.C
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.MediaItem as PlayerMediaItem
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.cache.CacheDataSource
@@ -157,6 +160,10 @@ private fun KMPlayApp() {
     var globalSearch by remember { mutableStateOf("") }
     var genre by remember { mutableStateOf("Todos") }
     var yumaTracks by remember { mutableStateOf(emptyList<YumaTrack>()) }
+    var subtitleApiKey by remember { mutableStateOf(prefs.getString("opensubtitles_key", "") ?: "") }
+    var subtitleResults by remember { mutableStateOf(emptyList<OpenSubtitle>()) }
+    var subtitleUrl by remember { mutableStateOf<String?>(null) }
+    val subtitlesClient = remember { OpenSubtitlesClient() }
 
     DisposableEffect(Unit) {
         onDispose {
@@ -518,7 +525,11 @@ private fun KMPlayApp() {
                             }
 
                             else -> {
-                                Text("FONTES DA KM PLAY", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                                Text("LEGENDAS · OPENSUBTITLES", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                        InputField(subtitleApiKey, { subtitleApiKey = it }, "Chave API OpenSubtitles", Modifier.fillMaxWidth())
+                        Button(onClick = { prefs.edit().putString("opensubtitles_key", subtitleApiKey.trim()).apply(); error = "Chave OpenSubtitles guardada neste dispositivo." }) { Text("Guardar chave de legendas") }
+                        Text("A pesquisa prioriza português e português do Brasil.", color = Muted, fontSize = 11.sp)
+                        Text("FONTES DA KM PLAY", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                                 Text("Filmes e séries · Plavio", color = White, fontWeight = FontWeight.Bold)
                                 InputField(addonUrl, { addonUrl = it }, "Endereço do addon", Modifier.fillMaxWidth())
                                 Button(onClick = {
@@ -573,7 +584,22 @@ private fun KMPlayApp() {
                     )
                     LaunchedEffect(playerUrl, mediaSourceFactory) {
                         val uri = playerUrl ?: return@LaunchedEffect
-                        player.setMediaSource(mediaSourceFactory.createMediaSource(PlayerMediaItem.fromUri(uri)))
+                        val mediaItem = PlayerMediaItem.Builder()
+                            .setUri(uri)
+                            .apply {
+                                val subtitle = subtitleUrl
+                                if (!subtitle.isNullOrBlank()) {
+                                    setSubtitleConfigurations(listOf(
+                                        PlayerMediaItem.SubtitleConfiguration.Builder(Uri.parse(subtitle))
+                                            .setMimeType(MimeTypes.APPLICATION_SUBRIP)
+                                            .setLanguage("pt")
+                                            .setSelectionFlags(C.SELECTION_FLAG_DEFAULT)
+                                            .build()
+                                    ))
+                                }
+                            }
+                            .build()
+                        player.setMediaSource(mediaSourceFactory.createMediaSource(mediaItem))
                         player.prepare()
                         player.playWhenReady = true
                     }
@@ -595,13 +621,36 @@ private fun KMPlayApp() {
                     text = {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             if (loading) Text("A procurar streams…")
+                            Button(onClick = {
+                                val item = selectedMedia
+                                if (item != null) scope.launch {
+                                    try {
+                                        subtitleResults = withContext(Dispatchers.IO) {
+                                            subtitlesClient.search(subtitleApiKey, item.id, item.name)
+                                        }
+                                        if (subtitleResults.isEmpty()) error = "Não foram encontradas legendas em português."
+                                    } catch (e: Exception) { error = e.message ?: "Falha na pesquisa OpenSubtitles." }
+                                }
+                            }, enabled = subtitleApiKey.isNotBlank()) { Text("Procurar legendas PT no OpenSubtitles") }
+                            subtitleResults.forEach { subtitle ->
+                                Button(onClick = {
+                                    scope.launch {
+                                        try {
+                                            subtitleUrl = withContext(Dispatchers.IO) {
+                                                subtitlesClient.downloadUrl(subtitleApiKey, subtitle.fileId)
+                                            }
+                                            error = "Legenda selecionada: ${subtitle.language} · ${subtitle.release}"
+                                        } catch (e: Exception) { error = e.message ?: "Não foi possível descarregar a legenda." }
+                                    }
+                                }) { Text("PT · ${subtitle.release.ifBlank { "Legenda" }}") }
+                            }
                             streams.forEach { stream ->
                                 Button(onClick = {
                                     nowPlayingTitle = selectedMedia?.name ?: stream.title
                                     playerHeaders = emptyMap()
                                     playerUrl = stream.url
                                     selectedMedia = null
-                                }) { Text(stream.title.ifBlank { stream.name }) }
+                                }) { Text("▶  PLAY  ·  ${stream.title.ifBlank { stream.name }}") }
                             }
                             error?.let { Text(it, color = Color.Red) }
                         }
