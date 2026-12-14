@@ -122,7 +122,8 @@ class StremioAddonClient {
                     background = item.optString("background"),
                     description = item.optString("description"),
                     year = item.optString("releaseInfo", item.optString("year")),
-                    addonUrl = addon.manifestUrl
+                    addonUrl = addon.manifestUrl,
+                    genres = item.optJSONArray("genres").strings()
                 ))
             }
         }
@@ -152,7 +153,8 @@ class StremioAddonClient {
             background = meta.optString("background", item.background),
             description = meta.optString("description", item.description),
             year = meta.optString("releaseInfo", item.year),
-            videos = videos
+            videos = videos,
+            genres = meta.optJSONArray("genres").strings().ifEmpty { item.genres }
         )
     }
 
