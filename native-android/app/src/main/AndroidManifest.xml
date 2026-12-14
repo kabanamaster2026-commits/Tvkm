@@ -8,6 +8,7 @@
     <application
         android:allowBackup="true"
         android:label="KM Play"
+        android:banner="@drawable/tv_banner"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
