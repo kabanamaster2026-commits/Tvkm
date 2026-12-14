@@ -38,14 +38,14 @@ fun KmTvFocusableCard(
     content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
-    val shape = remember { RoundedCornerShape(16.dp) }
-    val scale by animateFloatAsState(if (focused) 1.035f else 1f, label = "kmTvCardScale")
+    val shape = remember { RoundedCornerShape(20.dp) }
+    val scale by animateFloatAsState(if (focused) 1.045f else 1f, label = "kmTvCardScale")
     val container by animateColorAsState(
-        targetValue = when { focused -> Color(0xFF1B3441); selected -> Color(0xFF15343B); else -> Color(0xFF101722) },
+        targetValue = when { focused -> Color(0xFF1B3A43); selected -> Color(0xFF132D39); else -> Color(0xFF101827) },
         label = "kmTvCardContainer"
     )
     val focusBorder by animateColorAsState(
-        targetValue = if (focused) Color(0xFF62E7D5) else Color.Transparent,
+        targetValue = if (focused) Color(0xFF55E6D0) else Color.Transparent,
         label = "kmTvCardFocusBorder"
     )
 
@@ -58,7 +58,7 @@ fun KmTvFocusableCard(
         ),
         border = CardDefaults.border(
             border = Border(
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.10f)),
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.13f)),
                 shape = shape
             ),
             focusedBorder = Border(
