@@ -197,6 +197,7 @@ private fun KMPlayApp() {
     var globalSearch by remember { mutableStateOf("") }
     var genre by remember { mutableStateOf("Todos") }
     var yumaTracks by remember { mutableStateOf(emptyList<YumaTrack>()) }
+    var yumaCollections by remember { mutableStateOf(emptyList<YumaBrowseItem>()) }
     var musicSection by remember { mutableStateOf("DESTAQUES") }
     var musicFavorites by remember { mutableStateOf(musicLibrary.tracks(MusicLibraryStore.FAVORITES)) }
     var playlistNames by remember { mutableStateOf(musicLibrary.playlistNames()) }
@@ -292,6 +293,20 @@ private fun KMPlayApp() {
         }
     }
 
+
+
+    fun searchYumaCollections(kind: String) {
+        if (musicSearch.isBlank()) { error = "Escreve o nome para pesquisar."; return }
+        loading = true
+        error = null
+        scope.launch {
+            try {
+                yumaCollections = withContext(Dispatchers.IO) { yumaClient.searchCollections(musicSearch.trim(), kind) }
+                if (yumaCollections.isEmpty()) error = "Não foram encontrados resultados."
+            } catch (e: Exception) { error = e.message ?: "A pesquisa de música falhou." }
+            finally { loading = false }
+        }
+    }
 
     fun searchAll(query: String) {
         if (query.isBlank()) return
@@ -788,15 +803,22 @@ private fun KMPlayApp() {
                             "MÚSICA" -> {
                                 Text("A TUA MÚSICA", color = Accent, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    InputField(musicSearch, { musicSearch = it }, "Pesquisar canções e artistas no Yuma", Modifier.weight(1f))
-                                    Button(onClick = { musicSection = "CANÇÕES"; searchYuma() }) { Text("Pesquisar") }
+                                    InputField(musicSearch, { musicSearch = it }, "Pesquisar canções, álbuns ou artistas no Yuma", Modifier.weight(1f))
+                                    Button(onClick = {
+                                        when (musicSection) {
+                                            "ÁLBUNS" -> searchYumaCollections("album")
+                                            "ARTISTAS" -> searchYumaCollections("artist")
+                                            else -> { musicSection = "CANÇÕES"; searchYuma() }
+                                        }
+                                    }) { Text("Pesquisar") }
                                 }
                                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    items(listOf("DESTAQUES", "CANÇÕES", "FAVORITOS", "PLAYLISTS")) { section ->
+                                    items(listOf("DESTAQUES", "CANÇÕES", "ÁLBUNS", "ARTISTAS", "FAVORITOS", "PLAYLISTS")) { section ->
                                         FocusSurface(Modifier.height(40.dp).widthIn(min = 96.dp), selected = musicSection == section, onClick = {
                                             musicSection = section
                                             if (section == "FAVORITOS") musicFavorites = musicLibrary.tracks(MusicLibraryStore.FAVORITES)
                                             if (section == "PLAYLISTS") selectMusicPlaylist(selectedPlaylistName)
+                                            if (section == "ÁLBUNS" || section == "ARTISTAS") searchYumaCollections(if (section == "ÁLBUNS") "album" else "artist")
                                         }) {
                                             Box(Modifier.fillMaxSize().padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
                                                 Text(section, color = White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
@@ -819,9 +841,35 @@ private fun KMPlayApp() {
                                         }
                                     }
                                 }
+
+                                if (musicSection == "ÁLBUNS" || musicSection == "ARTISTAS") {
+                                    Text(if (musicSection == "ÁLBUNS") "ÁLBUNS ENCONTRADOS" else "ARTISTAS ENCONTRADOS",
+                                        color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                                    if (yumaCollections.isEmpty() && !loading) {
+                                        Text("Pesquisa para descobrir resultados.", color = Muted, fontSize = 12.sp)
+                                    }
+                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                        items(yumaCollections, key = { it.browseId }) { item ->
+                                            FocusSurface(Modifier.width(184.dp).height(250.dp), onClick = {
+                                                musicSearch = item.title
+                                                musicSection = "CANÇÕES"
+                                                searchYuma()
+                                            }) {
+                                                Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                                    AsyncImage(model = item.artworkUrl, contentDescription = item.title,
+                                                        modifier = Modifier.fillMaxWidth().height(154.dp).clip(RoundedCornerShape(12.dp)), contentScale = ContentScale.Crop)
+                                                    Text(item.title, color = White, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 2)
+                                                    Text(item.subtitle, color = Muted, fontSize = 10.sp, maxLines = 2)
+                                                    Text("PESQUISAR FAIXAS RELACIONADAS  ›", color = Accent, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
                                 val visibleMusicTracks = when (musicSection) {
                                     "FAVORITOS" -> musicFavorites
                                     "PLAYLISTS" -> playlistTracks
+                                    "ÁLBUNS", "ARTISTAS" -> emptyList()
                                     else -> yumaTracks
                                 }
                                 Text(
@@ -843,7 +891,7 @@ private fun KMPlayApp() {
                                         color = Muted, fontSize = 12.sp
                                     )
                                 }
-                                LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                if (musicSection != "ÁLBUNS" && musicSection != "ARTISTAS") LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                                     items(visibleMusicTracks, key = { it.videoId }) { track ->
                                         FocusSurface(Modifier.width(184.dp).height(264.dp), onClick = { playYuma(track) }) {
                                             Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
