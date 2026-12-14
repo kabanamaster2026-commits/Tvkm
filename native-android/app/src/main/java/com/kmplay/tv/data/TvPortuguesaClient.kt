@@ -53,11 +53,20 @@ class TvPortuguesaClient {
                     }
                     else -> original
                 }
-                val officialLogoFallback = when (display) {
-                    "TVI" -> "https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/TVI.png"
-                    "CNN Portugal" -> "https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/CNN-Portugal.png"
-                    else -> ""
-                }
+                // Logos verificados no repositório público LITUATUI/M3UPT.
+                // Os nomes dos ficheiros são sensíveis a maiúsculas/minúsculas.
+                val logoByChannel = mapOf(
+                    "TVI" to "TVI.pt.png",
+                    "CNN Portugal" to "CNNPortugal.pt.png",
+                    "TVI Internacional" to "TVIInternacional.pt.png",
+                    "TVI África" to "TVIAfrica.pt.png",
+                    "TVI Ficção" to "TVIFiccao.pt.png",
+                    "TVI Reality" to "TVIReality.pt.png",
+                    "V+ TVI" to "VPlusTVI.pt.png"
+                )
+                val officialLogoFallback = logoByChannel[display]?.let { fileName ->
+                    "https://raw.githubusercontent.com/LITUATUI/M3UPT/main/logos/$fileName"
+                }.orEmpty()
                 val poster = meta.optString("poster").ifBlank { officialLogoFallback }
                 val genres = meta.optJSONArray("genres")
                 val group = if (genres != null && genres.length() > 0) {
