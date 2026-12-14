@@ -8,6 +8,10 @@ on:
       - '.github/workflows/build-km-play-native.yml'
   workflow_dispatch:
 
+concurrency:
+  group: km-play-native-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
