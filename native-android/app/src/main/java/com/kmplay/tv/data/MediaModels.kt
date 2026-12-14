@@ -34,7 +34,8 @@ data class MediaItem(
     val description: String = "",
     val year: String = "",
     val addonUrl: String = "",
-    val videos: List<MediaVideo> = emptyList()
+    val videos: List<MediaVideo> = emptyList(),
+    val genres: List<String> = emptyList()
 )
 data class StreamItem(
     val name: String,
