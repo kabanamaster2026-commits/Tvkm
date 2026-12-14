@@ -23,7 +23,10 @@ data class MediaVideo(
     val title: String,
     val season: Int = 0,
     val episode: Int = 0,
-    val overview: String = ""
+    val overview: String = "",
+    val thumbnail: String = "",
+    val released: String = "",
+    val runtime: String = ""
 )
 data class MediaItem(
     val id: String,
