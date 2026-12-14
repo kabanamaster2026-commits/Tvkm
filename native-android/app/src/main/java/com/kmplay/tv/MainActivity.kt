@@ -273,6 +273,8 @@ private fun KMPlayApp() {
 
     fun loadStreams(item: MediaItem) {
         selectedMedia = item
+        subtitleUrl = null
+        subtitleResults = emptyList()
         streams = emptyList()
         loading = true
         error = null
@@ -391,7 +393,7 @@ private fun KMPlayApp() {
                                 val genres = listOf("Todos", "Ação", "Aventura", "Animação", "Comédia", "Crime", "Documentário", "Drama", "Fantasia", "Ficção científica", "Terror", "Thriller", "Romance")
                                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     items(genres) { label ->
-                                        FocusSurface(Modifier.height(40.dp).widthIn(min = 76.dp), selected = genre == label, onClick = {
+                                        FocusSurface(Modifier.height(40.dp).widthIn(min = 76.dp), selected = genre == label || (label == "Ação" && genre == "Action") || (label == "Aventura" && genre == "Adventure") || (label == "Animação" && genre == "Animation") || (label == "Comédia" && genre == "Comedy") || (label == "Documentário" && genre == "Documentary") || (label == "Fantasia" && genre == "Fantasy") || (label == "Ficção científica" && genre == "Sci-Fi") || (label == "Terror" && genre == "Horror"), onClick = {
                                             val apiGenre = when(label) {
                                                 "Todos" -> ""
                                                 "Ação" -> "Action"
