@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyRow
@@ -117,37 +118,32 @@ private fun TopNavItem(
     selected: Boolean,
     onClick: () -> Unit
 ) {
-    var focused by remember { mutableStateOf(false) }
-    val tint = when {
-        selected || focused -> White
-        else -> Muted
-    }
-    Column(
-        modifier = Modifier
-            .widthIn(min = 70.dp)
-            .height(50.dp)
-            .onFocusChanged { focused = it.isFocused }
-            .clickable(onClick = onClick)
-            .focusable()
-            .padding(horizontal = 10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+    KmTvFocusableCard(
+        modifier = Modifier.widthIn(min = 78.dp).height(54.dp),
+        selected = selected,
+        onClick = onClick
     ) {
-        Text(
-            label,
-            color = tint,
-            fontSize = 11.sp,
-            fontWeight = if (selected || focused) FontWeight.Bold else FontWeight.Medium,
-            maxLines = 1
-        )
-        Spacer(Modifier.height(8.dp))
-        Box(
-            Modifier
-                .width(if (selected) 24.dp else if (focused) 18.dp else 0.dp)
-                .height(3.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(if (selected || focused) Accent else Color.Transparent)
-        )
+        Column(
+            Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 7.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                label,
+                color = if (selected) White else Muted,
+                fontSize = 11.sp,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                maxLines = 1
+            )
+            Spacer(Modifier.height(6.dp))
+            Box(
+                Modifier
+                    .width(if (selected) 24.dp else 8.dp)
+                    .height(3.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(if (selected) Accent else Color.White.copy(alpha = .14f))
+            )
+        }
     }
 }
 
@@ -670,7 +666,7 @@ private fun KMPlayApp() {
                                 }
                                 if (catalogs.isNotEmpty()) {
                                     Text("FILMES PARA DESCOBRIR", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                    LazyRow(modifier = Modifier.focusGroup(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                                         items(catalogs.take(16), key = { "home-${it.type}-${it.id}" }) { item ->
                                             FocusSurface(Modifier.width(170.dp).height(254.dp), onClick = { loadStreams(item) }) {
                                                 Box(Modifier.fillMaxSize()) {
@@ -690,7 +686,7 @@ private fun KMPlayApp() {
                             "FILMES", "SÉRIES" -> {
 
                                 val genres = listOf("Todos", "Ação", "Aventura", "Animação", "Comédia", "Crime", "Documentário", "Drama", "Fantasia", "Ficção científica", "Mistério", "Terror", "Thriller", "Romance", "Guerra", "Família", "Musical", "História", "Western")
-                                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                LazyRow(modifier = Modifier.focusGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     items(genres) { label ->
                                         FocusSurface(Modifier.height(40.dp).widthIn(min = 76.dp), selected = genre == label || (label == "Ação" && genre == "Action") || (label == "Aventura" && genre == "Adventure") || (label == "Animação" && genre == "Animation") || (label == "Comédia" && genre == "Comedy") || (label == "Documentário" && genre == "Documentary") || (label == "Fantasia" && genre == "Fantasy") || (label == "Ficção científica" && genre == "Sci-Fi") || (label == "Terror" && genre == "Horror"), onClick = {
                                             val apiGenre = when(label) {
@@ -741,7 +737,7 @@ private fun KMPlayApp() {
                                 if (catalogs.isEmpty() && !loading) Text("Ainda sem títulos para mostrar.", color = Muted)
                                 if (providerShelves.isNotEmpty()) {
                                     Text("POR SERVIÇO DE STREAMING", color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                                    LazyRow(modifier = Modifier.focusGroup(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                                         item {
                                             FocusSurface(Modifier.height(42.dp).widthIn(min = 82.dp), selected = selectedProvider.isBlank(), onClick = { selectedProvider = "" }) {
                                                 Box(Modifier.fillMaxSize().padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
@@ -766,7 +762,7 @@ private fun KMPlayApp() {
                                 if (visibleShelves.isNotEmpty()) {
                                     visibleShelves.forEachIndexed { index, shelf ->
                                         Text(shelf.title.uppercase(), color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                                        LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                        LazyRow(modifier = Modifier.focusGroup(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                                             items(shelf.items, key = { "${shelf.source}-${shelf.title}-${it.type}-${it.id}" }) { item ->
                                                 FocusSurface(Modifier.width(170.dp).height(254.dp), onClick = { loadStreams(item) }) {
                                                     Box(Modifier.fillMaxSize()) {
@@ -792,7 +788,7 @@ private fun KMPlayApp() {
                                     Text("EXPLORAR POR CATEGORIA", color = Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                                     genreRows.forEach { (category, titles) ->
                                         Text(category.uppercase(), color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                                        LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                        LazyRow(modifier = Modifier.focusGroup(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                                             items(titles.distinctBy { it.id }, key = { "genre-${category}-${it.type}-${it.id}" }) { item ->
                                                 FocusSurface(Modifier.width(150.dp).height(224.dp), onClick = { loadStreams(item) }) {
                                                     Box(Modifier.fillMaxSize()) {
@@ -840,7 +836,7 @@ private fun KMPlayApp() {
                                     Button(onClick = { loadTvChannels() }) { Text("Atualizar") }
                                 }
                                 val tvCategories = listOf("TODOS", "FAVORITOS", "RECENTES") + tvChannels.map { it.group }.distinct()
-                                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                LazyRow(modifier = Modifier.focusGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     items(tvCategories.distinct()) { category ->
                                         FocusSurface(Modifier.height(38.dp).widthIn(min = 88.dp), selected = tvCategory == category, onClick = { tvCategory = category }) {
                                             Box(Modifier.fillMaxSize().padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
@@ -865,7 +861,7 @@ private fun KMPlayApp() {
                                 val groups = filteredTvChannels.groupBy { it.group }.toList()
                                 groups.forEach { (group, channels) ->
                                     Text(group.uppercase(), color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    LazyRow(modifier = Modifier.focusGroup(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                         items(channels, key = { it.id }) { channel ->
                                             FocusSurface(Modifier.width(172.dp).height(118.dp), onClick = { playTvChannel(channel) }) {
                                                 Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -891,7 +887,7 @@ private fun KMPlayApp() {
                                 }
                                 if (catalogs.isNotEmpty()) {
                                     Text("RESULTADOS", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                    LazyRow(modifier = Modifier.focusGroup(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                                         items(catalogs, key = { it.id }) { item ->
                                             FocusSurface(Modifier.width(142.dp).height(222.dp), onClick = { loadStreams(item) }) {
                                                 Column(Modifier.fillMaxSize()) {
@@ -916,7 +912,7 @@ private fun KMPlayApp() {
                                         }
                                     }) { Text("Pesquisar") }
                                 }
-                                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                LazyRow(modifier = Modifier.focusGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     items(listOf("DESTAQUES", "CANÇÕES", "ÁLBUNS", "ARTISTAS", "FAVORITOS", "PLAYLISTS")) { section ->
                                         FocusSurface(Modifier.height(40.dp).widthIn(min = 96.dp), selected = musicSection == section, onClick = {
                                             musicSection = section
@@ -935,7 +931,7 @@ private fun KMPlayApp() {
                                         InputField(newPlaylistName, { newPlaylistName = it }, "Nome da nova playlist", Modifier.weight(1f))
                                         Button(onClick = { createMusicPlaylist() }) { Text("Criar") }
                                     }
-                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    LazyRow(modifier = Modifier.focusGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         items(playlistNames) { name ->
                                             FocusSurface(Modifier.height(38.dp).widthIn(min = 100.dp), selected = selectedPlaylistName == name, onClick = { selectMusicPlaylist(name) }) {
                                                 Box(Modifier.fillMaxSize().padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
@@ -952,7 +948,7 @@ private fun KMPlayApp() {
                                     if (yumaCollections.isEmpty() && !loading) {
                                         Text("Pesquisa para descobrir resultados.", color = Muted, fontSize = 12.sp)
                                     }
-                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                    LazyRow(modifier = Modifier.focusGroup(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                                         items(yumaCollections, key = { it.browseId }) { item ->
                                             FocusSurface(Modifier.width(184.dp).height(250.dp), onClick = {
                                                 musicSearch = item.title
@@ -995,7 +991,7 @@ private fun KMPlayApp() {
                                         color = Muted, fontSize = 12.sp
                                     )
                                 }
-                                if (musicSection != "ÁLBUNS" && musicSection != "ARTISTAS") LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                if (musicSection != "ÁLBUNS" && musicSection != "ARTISTAS") LazyRow(modifier = Modifier.focusGroup(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                                     itemsIndexed(visibleMusicTracks, key = { track -> track.videoId }) { index, track ->
                                         FocusSurface(Modifier.width(184.dp).height(264.dp), onClick = { playYuma(track, visibleMusicTracks, index) }) {
                                             Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
