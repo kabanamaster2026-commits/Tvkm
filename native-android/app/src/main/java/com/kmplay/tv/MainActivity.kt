@@ -44,6 +44,7 @@ import androidx.media3.database.StandaloneDatabaseProvider
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.ui.PlayerView
 import coil.compose.AsyncImage
 import com.kmplay.tv.data.*
@@ -59,6 +60,11 @@ private val Accent = Color(0xFF45D7E8)
 private val AccentPink = Color(0xFFB76CFF)
 private val Muted = Color(0xFF98A5B8)
 private val White = Color(0xFFF7F9FC)
+
+private fun isPortugueseSubtitle(language: String): Boolean {
+    val code = language.trim().lowercase()
+    return code.startsWith("pt") || code == "por" || code == "pob" || code.contains("portuguese")
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -127,8 +133,14 @@ private fun KMPlayApp() {
             .setPrioritizeTimeOverSizeThresholds(true)
             .build()
     }
+    val trackSelector = remember {
+        DefaultTrackSelector(context).apply {
+            setParameters(buildUponParameters().setMaxVideoSize(1920, 1080))
+        }
+    }
     val player = remember {
         ExoPlayer.Builder(context)
+            .setTrackSelector(trackSelector)
             .setLoadControl(loadControl)
             .build()
             .apply { setHandleAudioBecomingNoisy(true) }
@@ -320,8 +332,8 @@ private fun KMPlayApp() {
                             }.getOrDefault(emptyList())
                         }
                     }
-                    subtitleUrl = first.subtitles.firstOrNull { it.lang.startsWith("pt", true) }?.url
-                        ?: addonSubs.firstOrNull { it.lang.startsWith("pt", true) }?.url
+                    subtitleUrl = first.subtitles.firstOrNull { isPortugueseSubtitle(it.lang) }?.url
+                        ?: addonSubs.firstOrNull { isPortugueseSubtitle(it.lang) }?.url
                     playerHeaders = first.headers
                     nowPlayingTitle = item.name
                     playerUrl = first.url
@@ -777,7 +789,7 @@ private fun KMPlayApp() {
                                                     val manifest = addonClient.manifest(addon.manifestUrl)
                                                     if ("subtitles" in manifest.resources) addonClient.subtitles(addon, item) else emptyList()
                                                 }.getOrDefault(emptyList())
-                                            }.distinctBy { it.url }
+                                            }.filter { isPortugueseSubtitle(it.lang) }.distinctBy { it.url }
                                         }
                                         if (addonSubtitleResults.isEmpty()) error = "O OpenSubtitles não encontrou legendas para este título."
                                     } catch (e: Exception) { error = e.message ?: "Falha ao procurar legendas nos addons." }
