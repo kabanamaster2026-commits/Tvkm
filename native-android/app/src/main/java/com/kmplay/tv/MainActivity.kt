@@ -688,14 +688,14 @@ private fun KMPlayApp() {
                         Button(onClick = { prefs.edit().putString("opensubtitles_key", subtitleApiKey.trim()).apply(); error = "Chave OpenSubtitles guardada neste dispositivo." }) { Text("Guardar chave de legendas") }
                         Text("A pesquisa prioriza português e português do Brasil.", color = Muted, fontSize = 11.sp)
                         Text("FONTES DA KM PLAY", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                                Text("ADDONS INSTALADOS", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                                Text("ADDONS CONFIGURADOS", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                                 addons.forEach { addon ->
                                     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                                         Column(Modifier.weight(1f)) {
                                             Text(addon.name, color = White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                                             Text(addon.manifestUrl, color = Muted, fontSize = 9.sp, maxLines = 1)
                                         }
-                                        Text("ATIVO", color = Accent, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                        Text("ADICIONADO", color = Accent, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                                     }
                                 }
                                 Button(onClick = {
@@ -703,7 +703,7 @@ private fun KMPlayApp() {
                                         context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse("https://hd.plavio.site/configure")))
                                     }.onFailure { error = "Não foi possível abrir a configuração do PlavioHD." }
                                 }) { Text("Configurar PlavioHD") }
-                                Text("Para importar addons que já tens no Nuvio ou Stremio, cola aqui o respetivo URL manifest.json e valida. A app não consegue ler automaticamente os dados privados dessas outras aplicações.", color = Muted, fontSize = 11.sp)
+                                Text("Para importar addons que já tens no Nuvio ou Stremio, cola aqui o respetivo URL manifest.json e valida. A app não consegue ler automaticamente os dados privados dessas outras aplicações. Plugins exclusivos do Nuvio não são addons Stremio e exigem o runtime original.", color = Muted, fontSize = 11.sp)
                                 Text("Filmes e séries · PlavioHD + PlavioMeta", color = White, fontWeight = FontWeight.Bold)
                                 Text("OpenSubtitles v3 está instalado automaticamente para legendas PT / PT-BR. Cinemeta funciona como catálogo de reserva.", color = Muted, fontSize = 11.sp)
                                 InputField(addonUrl, { addonUrl = it }, "URL do manifesto PlavioHD configurado", Modifier.fillMaxWidth())
